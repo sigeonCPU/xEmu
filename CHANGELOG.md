@@ -12,9 +12,12 @@
 - MOV register/memory forms 88-8B, including segmented word wrapping, preserved instruction bytes in traces, and the `memory8086` NASM example.
 - Execution coverage for all 1024 opcode/ModR/M combinations, self-modification, word boundaries and IP wrapping.
 
+- MOV A0-A3 accumulator/moffs and C6/C7 /0 immediate-to-r/m forms; unsupported group extensions stop diagnostically.
+- Six-byte instruction traces, all 512 C6/C7 combinations and the `immediate8086` example.
+
 ### Changed
 
-- Source builds report `0.0.2 Pre-Alpha (WIP)`. The interpreter executes 22 primary opcodes. Subsequent instruction fetches see RAM writes immediately; hardware prefetch is not modeled.
+- Source builds report `0.0.2 Pre-Alpha (WIP)`. The interpreter executes 28 primary opcodes. Subsequent instruction fetches see RAM writes immediately; hardware prefetch is not modeled.
 
 ## [0.0.1-pre-alpha] - 2026-12-17
 

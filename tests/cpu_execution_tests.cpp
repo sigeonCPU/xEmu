@@ -215,7 +215,7 @@ int main() {
         const auto repeated = machine.cpu.step();
         check(repeated.status == StepStatus::UnsupportedOpcode && repeated.opcode == 0x00, "step skipped unknown opcode");
     });
-    suite.scenario("all 256 primary opcodes: 22 supported and 234 diagnostic stops", [] {
+    suite.scenario("all 256 primary opcodes: 28 supported and 228 diagnostic stops", [] {
         Machine machine;
         auto& cpu = machine.cpu;
         // A MOV AX, F490 followed by HLT also makes an observable trap after
@@ -234,15 +234,30 @@ int main() {
             }
             const auto byte = static_cast<std::uint8_t>(opcode);
             machine.ram.write8(program_address + 1, byte);
-            machine.ram.write8(program_address + 2, opcode >= 0x88 && opcode <= 0x8B ? 0xC0 : 0xB8);
+            const bool direct = opcode >= 0xA0 && opcode <= 0xA3;
+            const bool group = opcode == 0xC6 || opcode == 0xC7;
+            machine.ram.write8(program_address + 2, direct ? 0 : (group || (opcode >= 0x88 && opcode <= 0x8B) ? 0xC0 : 0xB8));
+            machine.ram.write8(program_address + 3, direct ? 0 : 0x90);
+            machine.ram.write8(0x67890, 0);
+            machine.ram.write8(0x67891, 0);
             const auto before = machine.ram;
             const auto step = cpu.step();
             check_start(step, code_segment, 1, program_address + 1);
             check(step.opcode == byte, "incorrect fetched opcode");
             auto expected = initial_words;
+            auto expected_ram = before;
             unsigned length = 0;
             if (opcode >= 0x88 && opcode <= 0x8B) {
                 length = 2;
+            } else if (direct) {
+                length = 3;
+                if (opcode == 0xA0) expected[0] = 0x1200;
+                if (opcode == 0xA1) expected[0] = 0;
+                if (opcode == 0xA2 || opcode == 0xA3) expected_ram.write8(0x67890, 0x34);
+                if (opcode == 0xA3) expected_ram.write8(0x67891, 0x12);
+            } else if (group) {
+                length = opcode == 0xC6 ? 3 : 4;
+                expected[0] = opcode == 0xC6 ? 0x1290 : 0xF490;
             } else if (opcode >= 0xB0 && opcode <= 0xB7) {
                 const auto i = opcode - 0xB0;
                 const auto mov = std::get<MovReg8Immediate>(step.instruction.value().operation);
@@ -277,9 +292,9 @@ int main() {
             check(step.executed() == (length != 0) && step.length() == length, "step metadata");
             check(cpu.ip() == 1 + length && cpu.halted() == (opcode == 0xF4), "IP or halted");
             check_registers(cpu, expected);
-            check_ram(machine.ram, before);
+            check_ram(machine.ram, expected_ram);
         }
-        check(supported == 22, "supported opcode count");
+        check(supported == 28, "supported opcode count");
     });
     suite.scenario("all 65536 MOV AX immediate values in bounded MOV/NOP/HLT sequences", [] {
         Machine machine;

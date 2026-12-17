@@ -20,7 +20,7 @@ struct StepResult {
     std::uint32_t physical_address;
     std::optional<std::uint8_t> opcode{};
     std::optional<DecodedInstruction> instruction{};
-    std::array<std::uint8_t, 4> bytes{};
+    std::array<std::uint8_t, 6> bytes{};
 
     [[nodiscard]] bool executed() const noexcept {
         return status == StepStatus::Executed || status == StepStatus::HaltInstruction;

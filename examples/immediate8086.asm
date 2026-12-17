@@ -1,0 +1,13 @@
+BITS 16
+CPU 8086
+
+mov word [0x2000], 0x1234
+mov byte [0x2002], 0xAB
+
+mov ax, [0x2000]
+mov al, [0x2002]
+
+mov [0x2004], ax
+mov [0x2006], al
+
+hlt

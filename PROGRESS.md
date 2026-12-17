@@ -14,7 +14,11 @@ Task 10 - MOV Register & Memory adds opcodes 88-8B, typed register and memory op
 
 Fresh Debug, Release and Release AddressSanitizer builds passed 17/17 CTest tests each, up from 16, with 235 named scenarios and zero MSVC /W4 warnings in the fresh builds. The new suite separately executes all 1024 opcode/ModR/M combinations and checks the entire RAM image for each. NASM 3.02 assembled all four examples; the new example and debugger produced the expected state.
 
-The execution core supports 22 primary opcodes and stops with `UnsupportedOpcode` for the other 234. Segment overrides and other MOV forms remain pending.
+Task 11 - MOV Immediate & Direct Address adds A0-A3 DS:moffs transfers and C6/C7 /0 immediate transfers to register or memory. Other C6/C7 extensions stop diagnostically, with IP and state preserved. Instruction trace stores up to six original bytes.
+
+Fresh Debug, Release and Release AddressSanitizer builds passed 18/18 CTest tests each, with 241 named scenarios and zero MSVC /W4 warnings. The new suite separately checks all 512 C6/C7 opcode/ModR/M combinations: 64 supported and 448 unsupported. NASM 3.02 assembled all five examples; `immediate8086` uses all six new opcodes and produces the expected debugger state.
+
+The execution core supports 28 primary opcodes and stops with `UnsupportedOpcode` for the other 228. C6/C7 support only /0. Segment overrides and segment-register MOV remain pending.
 
 ## 0.0.1 Pre-Alpha
 

@@ -99,7 +99,7 @@ int main() {
   Ram ram; MemoryBus bus(ram); Cpu8086 cpu(bus); cpu.registers().write(SegmentRegister::CS,0x1000); cpu.registers().write(SegmentRegister::DS,0x2000); cpu.set_ip(0xffff);
   bus.write8(0x1ffff,0x8b); bus.write8(0x10000,0x06); bus.write8(0x10001,0x34); bus.write8(0x10002,0x12); bus.write8(0x21234,0x78); bus.write8(0x21235,0x56);
   const auto step=cpu.step(); check(step.length()==4 && cpu.ip()==3 && cpu.registers().read(Register16::AX)==0x5678,"wrapped instruction");
-  check(step.bytes==std::array<std::uint8_t,4>{0x8b,0x06,0x34,0x12},"wrapped bytes");
+  check(step.bytes==std::array<std::uint8_t,6>{0x8b,0x06,0x34,0x12,0,0},"wrapped bytes");
  });
  suite.scenario("self modification preserves trace and changes next fetch", [] {
   Ram ram; MemoryBus bus(ram); Cpu8086 cpu(bus); cpu.registers().write(SegmentRegister::CS,0); cpu.registers().write(SegmentRegister::DS,0); cpu.registers().write(Register8::AL,0xf4);

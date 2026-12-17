@@ -6,26 +6,35 @@
 
 namespace xemu {
 namespace {
+EffectiveAddress8086 resolve_address(const MemoryAddress8086& addressing, const Registers8086& regs) {
+    if (const auto* modrm = std::get_if<FetchedModRM>(&addressing))
+        return calculate_effective_address_8086(*modrm, regs);
+    const auto offset = std::get<DirectOffset8086>(addressing).offset;
+    const auto segment = regs.read(SegmentRegister::DS);
+    return {offset, SegmentRegister::DS, segment, physical_address_8086(segment, offset)};
+}
 std::uint8_t read_operand(const Operand8& operand, const Registers8086& regs, MemoryBus& bus) {
     if (const auto* reg = std::get_if<Register8>(&operand)) return regs.read(*reg);
-    const auto address = calculate_effective_address_8086(std::get<Memory8>(operand).addressing, regs);
+    if (const auto* immediate = std::get_if<Immediate8>(&operand)) return immediate->value;
+    const auto address = resolve_address(std::get<Memory8>(operand).addressing, regs);
     return bus.read8(address.physical_address);
 }
 std::uint16_t read_operand(const Operand16& operand, const Registers8086& regs, MemoryBus& bus) {
     if (const auto* reg = std::get_if<Register16>(&operand)) return regs.read(*reg);
-    const auto address = calculate_effective_address_8086(std::get<Memory16>(operand).addressing, regs);
+    if (const auto* immediate = std::get_if<Immediate16>(&operand)) return immediate->value;
+    const auto address = resolve_address(std::get<Memory16>(operand).addressing, regs);
     const auto lo = bus.read8(address.physical_address);
     const auto hi = bus.read8(physical_address_8086(address.segment, static_cast<std::uint16_t>(address.offset + 1u)));
     return static_cast<std::uint16_t>(lo | (hi << 8u));
 }
 void write_operand(const Operand8& operand, std::uint8_t value, Registers8086& regs, MemoryBus& bus) {
     if (const auto* reg = std::get_if<Register8>(&operand)) { regs.write(*reg, value); return; }
-    const auto address = calculate_effective_address_8086(std::get<Memory8>(operand).addressing, regs);
+    const auto address = resolve_address(std::get<Memory8>(operand).addressing, regs);
     bus.write8(address.physical_address, value);
 }
 void write_operand(const Operand16& operand, std::uint16_t value, Registers8086& regs, MemoryBus& bus) {
     if (const auto* reg = std::get_if<Register16>(&operand)) { regs.write(*reg, value); return; }
-    const auto address = calculate_effective_address_8086(std::get<Memory16>(operand).addressing, regs);
+    const auto address = resolve_address(std::get<Memory16>(operand).addressing, regs);
     bus.write8(address.physical_address, static_cast<std::uint8_t>(value));
     bus.write8(physical_address_8086(address.segment, static_cast<std::uint16_t>(address.offset + 1u)), static_cast<std::uint8_t>(value >> 8u));
 }

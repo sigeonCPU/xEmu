@@ -29,13 +29,19 @@ void format_memory(std::ostream& out, const FetchedModRM& m) {
     }
     out << ']';
 }
+void format_address(std::ostream& out, const MemoryAddress8086& address) {
+    if (const auto* modrm = std::get_if<FetchedModRM>(&address)) format_memory(out, *modrm);
+    else out << "[0x" << std::setw(4) << std::get<DirectOffset8086>(address).offset << ']';
+}
 void format_operand(std::ostream& out, const Operand8& op) {
     if (const auto* r = std::get_if<Register8>(&op)) out << byte_names.at(static_cast<std::uint8_t>(*r));
-    else format_memory(out, std::get<Memory8>(op).addressing);
+    else if (const auto* memory = std::get_if<Memory8>(&op)) format_address(out, memory->addressing);
+    else out << "0x" << std::setw(2) << static_cast<unsigned>(std::get<Immediate8>(op).value);
 }
 void format_operand(std::ostream& out, const Operand16& op) {
     if (const auto* r = std::get_if<Register16>(&op)) out << word_names.at(static_cast<std::uint8_t>(*r));
-    else format_memory(out, std::get<Memory16>(op).addressing);
+    else if (const auto* memory = std::get_if<Memory16>(&op)) format_address(out, memory->addressing);
+    else out << "0x" << std::setw(4) << std::get<Immediate16>(op).value;
 }
 void print_instruction(std::ostream& out, const StepResult& step) {
     std::ostringstream bytes;
@@ -55,9 +61,9 @@ void print_instruction(std::ostream& out, const StepResult& step) {
         assembly << "MOV " << word_names.at(static_cast<std::uint8_t>(mov16->destination))
             << ", 0x" << std::setw(4) << mov16->immediate;
     } else if (const auto* mov = std::get_if<Mov8>(&operation)) {
-        assembly << "MOV "; format_operand(assembly, mov->destination); assembly << ", "; format_operand(assembly, mov->source);
+        assembly << "MOV "; if (std::holds_alternative<Memory8>(mov->destination) && std::holds_alternative<Immediate8>(mov->source)) assembly << "BYTE "; format_operand(assembly, mov->destination); assembly << ", "; format_operand(assembly, mov->source);
     } else if (const auto* movword = std::get_if<Mov16>(&operation)) {
-        assembly << "MOV "; format_operand(assembly, movword->destination); assembly << ", "; format_operand(assembly, movword->source);
+        assembly << "MOV "; if (std::holds_alternative<Memory16>(movword->destination) && std::holds_alternative<Immediate16>(movword->source)) assembly << "WORD "; format_operand(assembly, movword->destination); assembly << ", "; format_operand(assembly, movword->source);
     } else if (std::holds_alternative<NopInstruction>(operation)) {
         assembly << "NOP";
     } else if (std::holds_alternative<HltInstruction>(operation)) {

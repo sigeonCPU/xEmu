@@ -14,6 +14,7 @@ This project is unrelated to the similarly named [original Xbox emulator](https:
 - 1 MiB RAM, 20-bit physical addressing and segmented addressing
 - Fetch–decode–execute, single stepping and bounded execution
 - Standalone 8086 ModR/M decoding and displacement fetch infrastructure for future memory instructions
+- Effective address calculation for 8086 memory operands, with default DS/SS selection and 20-bit physical translation
 - Flat binary loading, instruction tracing and an interactive console debugger
 - Three NASM examples
 
@@ -26,7 +27,7 @@ This project is unrelated to the similarly named [original Xbox emulator](https:
 | 90 | NOP |
 | F4 | HLT |
 
-These four forms cover 18 primary opcodes. The other 238 stop execution with `UnsupportedOpcode`. Instructions that use ModR/M are still pending.
+These four forms cover 18 primary opcodes. The other 238 stop execution with `UnsupportedOpcode`. Execution of instructions that use ModR/M is pending.
 
 ## System requirements
 
@@ -86,7 +87,7 @@ Run `./scripts/test.ps1 Debug` or `./scripts/test.ps1 Release`. The tests exerci
 
 ## Roadmap
 
-Development of **0.0.2 Pre-Alpha — ModR/M & Memory Operands** starts with standalone ModR/M decoding. See [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md).
+**0.0.2 Pre-Alpha — ModR/M & Memory Operands** now has standalone decoding and address calculation. See [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md).
 
 ## Known limitations
 

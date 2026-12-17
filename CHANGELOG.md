@@ -6,6 +6,8 @@
 
 - Standalone 8086 ModR/M decoding and displacement fetch for future memory operands. The component recognizes register and memory forms, direct addressing, and all displacement sizes.
 - Exhaustive tests for all 256 ModR/M bytes and all 256 `disp8` values, with additional word, wrapping and state preservation tests.
+- Standalone effective address calculation for 8086 ModR/M memory forms, including default DS/SS selection, 16-bit offset wrapping and 20-bit physical translation. The result retains the logical `segment:offset` for future memory accesses.
+- Address calculation tests for all 256 ModR/M bytes and all 256 `disp8` encodings across three address forms, including segment selection, wrapping and state preservation.
 
 ### Changed
 

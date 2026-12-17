@@ -37,7 +37,25 @@ Construction calls `reset()`. The core sets `CS=FFFF`, `IP=0000` and `FLAGS=F002
 
 `fetch_modrm_8086(cpu)` reads the ModR/M byte and its displacement from CS:IP through `fetch8()` and `fetch16()`, advancing only IP. `FetchedModRM` preserves the raw displacement bits. Its `displacement_value()` returns zero for an absent displacement, −128 through 127 for `Disp8`, and 0 through 65,535 for `Disp16` and `DirectAddress16`.
 
-The standalone decoder is infrastructure for future instruction decoding. Operand address calculation and segment selection are pending. `step()` and `run()` still execute the four forms listed below.
+### 8086 effective addresses
+
+`calculate_effective_address_8086(const FetchedModRM&, const Registers8086&)` takes the already decoded operand and reads the existing register file. It throws `std::invalid_argument` for a register operand and returns `EffectiveAddress8086` for a memory operand. The result preserves the 16-bit offset, selected segment register, 16-bit segment value and 20-bit physical address.
+
+| R/M | Memory address form | Default segment |
+| --- | --- | --- |
+| `000` | BX + SI | DS |
+| `001` | BX + DI | DS |
+| `010` | BP + SI | SS |
+| `011` | BP + DI | SS |
+| `100` | SI | DS |
+| `101` | DI | DS |
+| `110` with MOD `01` or `10` | BP | SS |
+| `110` with MOD `00` | `DirectAddress16` | DS |
+| `111` | BX | DS |
+
+The address form selects the default segment even when BP contains zero. `FetchedModRM::displacement_value()` supplies zero for a missing displacement, a signed value for `Disp8` and the full word for `Disp16`. The sum of the registers and displacement wraps modulo 65,536. For `DirectAddress16`, the displacement word supplies the entire offset. The calculation then passes the segment and wrapped offset to `physical_address_8086()`, producing a value from `0x00000` to `0xFFFFF`.
+
+Keeping the logical `segment:offset` lets future word accesses handle offset wrapping within a segment, as the stack primitives already do. The component only calculates addresses. Memory operand reads and writes, segment overrides and execution of instructions that use ModR/M are pending.
 
 ### Fetch, decode and execute
 
@@ -53,7 +71,7 @@ The CLI demo uses an optional `run()` observer to print each executed instructio
 
 ## Planned
 
-- **Instruction decoding and execution:** use the standalone ModR/M decoder for future memory operands and add prefixes, opcode groups, arithmetic flags and instruction-specific stack behavior.
+- **Instruction decoding and execution:** use the standalone ModR/M decoder and address calculation for future memory operands and add prefixes, opcode groups, arithmetic flags and instruction-specific stack behavior.
 - **Memory Bus:** extend the existing 8086 RAM bus for future address widths and mappings as needed.
 - **I/O Bus:** route guest port accesses.
 - **Virtual Machine:** coordinate CPU, buses and devices.

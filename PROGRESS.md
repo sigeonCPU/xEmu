@@ -6,7 +6,11 @@ Task 8 — ModR/M Decoder provides a pure 8086 byte decoder and a stream reader 
 
 Fresh Debug, Release and Release AddressSanitizer builds passed 15/15 CTest tests each, up from 14. The new suite adds 10 named scenarios, for 220 per configuration, and separately iterates all 256 ModR/M bytes and all 256 `disp8` encodings. MSVC `/W4` reported zero warnings. Both standard builds ran `--version`, `--demo` and the NASM-built `hello8086.bin`. Ninja rebuilt both ModR/M translation units after a header timestamp change under localized MSVC.
 
-The execution core supports 18 primary opcodes and stops with `UnsupportedOpcode` for the other 238. Effective address calculation, segment selection and execution of instructions that use ModR/M are pending.
+Task 9 — Effective Address Calculation resolves all 8086 ModR/M memory forms with default DS/SS selection. It preserves the logical segment and offset alongside the translated 20-bit physical address, using the wrapped 16-bit offset for translation.
+
+Fresh Debug, Release and Release AddressSanitizer builds passed 16/16 CTest tests each with 230 named scenarios and zero MSVC `/W4` warnings. The 10 new scenarios include all 256 ModR/M encodings and 768 displacement cases across three forms. Both standard builds passed `--version`, `--demo` and the NASM-built `hello8086.bin`. A header timestamp change triggered recompilation of the address calculation source and its tests under localized MSVC.
+
+The execution core supports 18 primary opcodes and stops with `UnsupportedOpcode` for the other 238. Access to memory operands, segment overrides and execution of instructions that use ModR/M are pending.
 
 ## 0.0.1 Pre-Alpha
 

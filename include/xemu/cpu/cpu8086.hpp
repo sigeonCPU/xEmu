@@ -2,6 +2,7 @@
 #include "xemu/cpu/flags.hpp"
 #include "xemu/cpu/instruction.hpp"
 #include "xemu/cpu/registers.hpp"
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -19,6 +20,7 @@ struct StepResult {
     std::uint32_t physical_address;
     std::optional<std::uint8_t> opcode{};
     std::optional<DecodedInstruction> instruction{};
+    std::array<std::uint8_t, 4> bytes{};
 
     [[nodiscard]] bool executed() const noexcept {
         return status == StepStatus::Executed || status == StepStatus::HaltInstruction;

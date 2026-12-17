@@ -13,21 +13,25 @@ This project is unrelated to the similarly named [original Xbox emulator](https:
 - A custom Intel 8086 interpreter with registers, FLAGS, reset, instruction fetch and stack primitives
 - 1 MiB RAM, 20-bit physical addressing and segmented addressing
 - Fetch–decode–execute, single stepping and bounded execution
-- Standalone 8086 ModR/M decoding and displacement fetch infrastructure for future memory instructions
+- 8086 ModR/M decoding and displacement fetch for register and memory instructions
 - Effective address calculation for 8086 memory operands, with default DS/SS selection and 20-bit physical translation
 - Flat binary loading, instruction tracing and an interactive console debugger
-- Three NASM examples
+- Four NASM examples
 
 ## Supported CPU instructions
 
 | Opcode | Instruction |
 | --- | --- |
+| 88 | MOV r/m8, r8 |
+| 89 | MOV r/m16, r16 |
+| 8A | MOV r8, r/m8 |
+| 8B | MOV r16, r/m16 |
 | B0–B7 | MOV r8, imm8 |
 | B8–BF | MOV r16, imm16 |
 | 90 | NOP |
 | F4 | HLT |
 
-These four forms cover 18 primary opcodes. The other 238 stop execution with `UnsupportedOpcode`. Execution of instructions that use ModR/M is pending.
+These forms cover 22 primary opcodes. The other 234 stop execution with `UnsupportedOpcode`. Memory operands default to SS for BP-based addresses and DS otherwise. Word accesses wrap the 16-bit offset within the segment before translating each byte, and physical addresses wrap at 20 bits.
 
 ## System requirements
 
@@ -75,7 +79,7 @@ Run `xEmu.exe --debug <file>`. Commands are `help`, `regs`, `flags`, `step [N]`,
 ./scripts/build-examples.ps1
 ~~~
 
-Use `-NasmPath` if NASM is installed outside the default search locations. The examples are `hello8086`, `registers8086` and `unsupported`. The last intentionally stops with exit code 3.
+Use `-NasmPath` if NASM is installed outside the default search locations. The examples are `hello8086`, `registers8086`, `memory8086` and `unsupported`. The unsupported example intentionally stops with exit code 3.
 
 ## Architecture
 
@@ -83,15 +87,15 @@ The CLI hosts a CPU interpreter backed by a memory bus and RAM. The decoder, exe
 
 ## Testing
 
-Run `./scripts/test.ps1 Debug` or `./scripts/test.ps1 Release`. The tests exercise every primary opcode, every ModR/M byte and every signed `disp8` encoding. See the [independent audit](docs/audit-0.0.1.md) for historical validation and limitations.
+Run `./scripts/test.ps1 Debug` or `./scripts/test.ps1 Release`. The tests exercise every primary opcode, all 1024 opcode/ModR/M combinations for the new MOV forms, every ModR/M byte and every signed `disp8` encoding. See the [independent audit](docs/audit-0.0.1.md) for historical validation and limitations.
 
 ## Roadmap
 
-**0.0.2 Pre-Alpha — ModR/M & Memory Operands** now has standalone decoding and address calculation. See [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md).
+**0.0.2 Pre-Alpha — ModR/M & Memory Operands** now includes register and RAM MOV operands. See [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md).
 
 ## Known limitations
 
-No guest OS, BIOS, interrupts, peripherals, GUI, cycle-accurate timing or complete 8086 compatibility. DOS, Windows and Linux guest programs are unsupported. Flat binaries are interpreted as raw bytes.
+No guest OS, BIOS, interrupts, peripherals, GUI, cycle-accurate timing or complete 8086 compatibility. DOS, Windows and Linux guest programs are unsupported. Flat binaries are interpreted as raw bytes. Instructions fetch directly from RAM, so self-modified subsequent instructions are visible immediately; hardware prefetch is not modeled. Segment override prefixes and other MOV forms are not yet implemented.
 
 ## License
 

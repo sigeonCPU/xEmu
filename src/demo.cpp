@@ -13,23 +13,51 @@ namespace xemu {
 constexpr std::array byte_names{"AL", "CL", "DL", "BL", "AH", "CH", "DH", "BH"};
 constexpr std::array word_names{"AX", "CX", "DX", "BX", "SP", "BP", "SI", "DI"};
 
+void format_memory(std::ostream& out, const FetchedModRM& m) {
+    constexpr std::array forms{"", "BX+SI", "BX+DI", "BP+SI", "BP+DI", "SI", "DI", "BP", "BX", ""};
+    out << '[';
+    if (m.decoded.displacement_kind == DisplacementKind8086::DirectAddress16) {
+        out << "0x" << std::setw(4) << m.raw_displacement;
+    } else {
+        out << forms.at(static_cast<std::size_t>(m.decoded.address_form));
+        if (m.decoded.displacement_kind == DisplacementKind8086::Disp8) {
+            const auto d = m.displacement_value();
+            out << (d < 0 ? "-0x" : "+0x") << std::setw(2) << (d < 0 ? -d : d);
+        } else if (m.decoded.displacement_kind == DisplacementKind8086::Disp16) {
+            out << "+0x" << std::setw(4) << m.raw_displacement;
+        }
+    }
+    out << ']';
+}
+void format_operand(std::ostream& out, const Operand8& op) {
+    if (const auto* r = std::get_if<Register8>(&op)) out << byte_names.at(static_cast<std::uint8_t>(*r));
+    else format_memory(out, std::get<Memory8>(op).addressing);
+}
+void format_operand(std::ostream& out, const Operand16& op) {
+    if (const auto* r = std::get_if<Register16>(&op)) out << word_names.at(static_cast<std::uint8_t>(*r));
+    else format_memory(out, std::get<Memory16>(op).addressing);
+}
 void print_instruction(std::ostream& out, const StepResult& step) {
     std::ostringstream bytes;
-    bytes << std::hex << std::uppercase << std::setfill('0')
-        << std::setw(2) << static_cast<unsigned>(step.opcode.value());
+    bytes << std::hex << std::uppercase << std::setfill('0');
+    for (std::uint8_t i = 0; i < step.length(); ++i) {
+        if (i) bytes << ' ';
+        bytes << std::setw(2) << static_cast<unsigned>(step.bytes[i]);
+    }
     std::ostringstream assembly;
     assembly << std::hex << std::uppercase << std::setfill('0');
     const auto& operation = step.instruction.value().operation;
     if (const auto* mov8 = std::get_if<MovReg8Immediate>(&operation)) {
         const auto immediate = static_cast<unsigned>(mov8->immediate);
-        bytes << ' ' << std::setw(2) << immediate;
         assembly << "MOV " << byte_names.at(static_cast<std::uint8_t>(mov8->destination))
             << ", 0x" << std::setw(2) << immediate;
     } else if (const auto* mov16 = std::get_if<MovReg16Immediate>(&operation)) {
-        bytes << ' ' << std::setw(2) << (mov16->immediate & 0xFFu)
-            << ' ' << std::setw(2) << (mov16->immediate >> 8u);
         assembly << "MOV " << word_names.at(static_cast<std::uint8_t>(mov16->destination))
             << ", 0x" << std::setw(4) << mov16->immediate;
+    } else if (const auto* mov = std::get_if<Mov8>(&operation)) {
+        assembly << "MOV "; format_operand(assembly, mov->destination); assembly << ", "; format_operand(assembly, mov->source);
+    } else if (const auto* movword = std::get_if<Mov16>(&operation)) {
+        assembly << "MOV "; format_operand(assembly, movword->destination); assembly << ", "; format_operand(assembly, movword->source);
     } else if (std::holds_alternative<NopInstruction>(operation)) {
         assembly << "NOP";
     } else if (std::holds_alternative<HltInstruction>(operation)) {

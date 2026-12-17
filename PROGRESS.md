@@ -10,7 +10,11 @@ Task 9 — Effective Address Calculation resolves all 8086 ModR/M memory forms w
 
 Fresh Debug, Release and Release AddressSanitizer builds passed 16/16 CTest tests each with 230 named scenarios and zero MSVC `/W4` warnings. The 10 new scenarios include all 256 ModR/M encodings and 768 displacement cases across three forms. Both standard builds passed `--version`, `--demo` and the NASM-built `hello8086.bin`. A header timestamp change triggered recompilation of the address calculation source and its tests under localized MSVC.
 
-The execution core supports 18 primary opcodes and stops with `UnsupportedOpcode` for the other 238. Access to memory operands, segment overrides and execution of instructions that use ModR/M are pending.
+Task 10 - MOV Register & Memory adds opcodes 88-8B, typed register and memory operands, segmented byte/word RAM accesses, original instruction bytes in traces and `memory8086`. BP-based addresses use SS; other forms use DS. Word offsets wrap within the segment, and physical addresses wrap at 20 bits. Self-modifying code is fetched directly from RAM without hardware prefetch emulation.
+
+Fresh Debug, Release and Release AddressSanitizer builds passed 17/17 CTest tests each, up from 16, with 235 named scenarios and zero MSVC /W4 warnings in the fresh builds. The new suite separately executes all 1024 opcode/ModR/M combinations and checks the entire RAM image for each. NASM 3.02 assembled all four examples; the new example and debugger produced the expected state.
+
+The execution core supports 22 primary opcodes and stops with `UnsupportedOpcode` for the other 234. Segment overrides and other MOV forms remain pending.
 
 ## 0.0.1 Pre-Alpha
 

@@ -9,9 +9,12 @@
 - Standalone effective address calculation for 8086 ModR/M memory forms, including default DS/SS selection, 16-bit offset wrapping and 20-bit physical translation. The result retains the logical `segment:offset` for future memory accesses.
 - Address calculation tests for all 256 ModR/M bytes and all 256 `disp8` encodings across three address forms, including segment selection, wrapping and state preservation.
 
+- MOV register/memory forms 88-8B, including segmented word wrapping, preserved instruction bytes in traces, and the `memory8086` NASM example.
+- Execution coverage for all 1024 opcode/ModR/M combinations, self-modification, word boundaries and IP wrapping.
+
 ### Changed
 
-- Source builds report `0.0.2 Pre-Alpha (WIP)`. The interpreter still executes the 18 primary opcodes from 0.0.1.
+- Source builds report `0.0.2 Pre-Alpha (WIP)`. The interpreter executes 22 primary opcodes. Subsequent instruction fetches see RAM writes immediately; hardware prefetch is not modeled.
 
 ## [0.0.1-pre-alpha] - 2026-12-17
 

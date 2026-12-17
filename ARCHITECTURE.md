@@ -20,7 +20,7 @@ The register file stores eight words in ModR/M order (AX, CX, DX, BX, SP, BP, SI
 
 Construction calls `reset()`. The core sets `CS=FFFF`, `IP=0000` and `FLAGS=F002`, clears the other segment registers and halted state, and starts at physical address `0xFFFF0`. Clearing all eight general registers is xEmu's reproducibility policy for values that real 8086 hardware need not initialize to zero. CPU reset preserves RAM.
 
-`fetch8()` reads through the bus at the physical address of `CS:IP`, then increments IP modulo 65,536. `fetch16()` makes two successive byte fetches and assembles a little-endian word. If the first byte is at `CS:FFFF`, it obtains the second from `CS:0000`. Fetch is a functional model of the instruction stream. Hardware prefetch and cycle timing are outside the current model.
+`fetch8()` reads through the bus at the physical address of `CS:IP`, then increments IP modulo 65,536. `fetch16()` makes two successive byte fetches and assembles a little-endian word. If the first byte is at `CS:FFFF`, it obtains the second from `CS:0000`. Fetch is a functional model of the instruction stream. Hardware prefetch and cycle timing are outside the current model. A MOV that modifies a subsequent instruction is observed by the next fetch from RAM; this is functional interpreter behavior, not an emulation of the hardware prefetch queue.
 
 `push16()` decrements SP by two before writing a word at `SS:SP`. `pop16()` reads a word at `SS:SP` before incrementing SP by two. Both SP arithmetic and the offset of the second byte wrap modulo 65,536. The CPU translates each byte separately. A word at `1234:FFFF` uses `1234:FFFF` and `1234:0000`. A word at `FFFF:000F` uses physical addresses `FFFFF` and `00000` through 20-bit wrapping. Direct bus word operations have no segment context. These primitives do not implement stack opcodes.
 
@@ -55,15 +55,17 @@ Construction calls `reset()`. The core sets `CS=FFFF`, `IP=0000` and `FLAGS=F002
 
 The address form selects the default segment even when BP contains zero. `FetchedModRM::displacement_value()` supplies zero for a missing displacement, a signed value for `Disp8` and the full word for `Disp16`. The sum of the registers and displacement wraps modulo 65,536. For `DirectAddress16`, the displacement word supplies the entire offset. The calculation then passes the segment and wrapped offset to `physical_address_8086()`, producing a value from `0x00000` to `0xFFFFF`.
 
-Keeping the logical `segment:offset` lets future word accesses handle offset wrapping within a segment, as the stack primitives already do. The component only calculates addresses. Memory operand reads and writes, segment overrides and execution of instructions that use ModR/M are pending.
+Memory operands retain the fetched ModR/M representation until execution; the existing address calculator supplies the logical `segment:offset` and physical address. BP-based forms select SS, all other forms select DS. Segment overrides remain unsupported.
+
+For memory words, each byte is translated separately using the original segment and the 16-bit wrapped offset plus one; physical wrapping remains 20-bit. This matches the stack primitives and differs from physical bus word operations, which have no segment context. Intel documents the 8086 offset rule in [Segment Wraparound](https://www.intel.com/content/dam/www/public/us/en/documents/manuals/64-ia-32-architectures-software-developer-vol-3b-part-2-manual.pdf#page=577). Operand reads precede destination writes, so address registers and overlapping byte registers use the original state.
 
 ### Fetch, decode and execute
 
 1. `Cpu8086::step()` records the starting CS, IP and physical address. If the CPU is already halted, it returns `AlreadyHalted` before any memory read.
-2. It fetches one opcode from RAM. `decode_8086()` identifies the operation and fetches the required immediate via `fetch8()` or `fetch16()`. The decoded operation has typed operands and a byte length. The decoder only advances IP during operand fetch.
-3. The interpreter applies the decoded operation. Opcodes `B0–B7` and `B8–BF` write a register, `90` executes NOP, and `F4` sets the halted state after fetch has advanced IP. A completed HLT returns `HaltInstruction` and counts as an executed instruction.
+2. It fetches one opcode from RAM. `decode_8086()` identifies the operation and fetches the required immediate via `fetch8()` or `fetch16()`. The decoded operation has typed operands and a byte length. MOV operands distinguish byte and word registers and byte and word memory; immediate forms retain their existing typed values. The decoder only advances IP during operand fetch.
+3. The interpreter applies the decoded operation. Opcodes `88-8B` transfer register and memory operands; `B0–B7` and `B8–BF` write a register, `90` executes NOP, and `F4` sets the halted state after fetch has advanced IP. A completed HLT returns `HaltInstruction` and counts as an executed instruction.
 
-`StepResult` carries the status, starting addresses, optional opcode and optional decoded instruction. `executed()` is true for ordinary execution and HLT. `length()` returns zero when the step executes no instruction. For an unsupported opcode, the result retains the fetched opcode, `step()` restores the starting IP even after wraparound, and the rest of the CPU state and RAM are preserved. `UnsupportedOpcode` is an xEmu diagnostic stop. The core delivers no guest exception for it.
+`StepResult` carries the status, starting addresses, optional opcode, decoded instruction and the original instruction bytes captured before execution. The trace formatter uses those bytes and decoded operands even when a MOV overwrites its own instruction. `executed()` is true for ordinary execution and HLT. `length()` returns zero when the step executes no instruction. For an unsupported opcode, the result retains the fetched opcode, `step()` restores the starting IP even after wraparound, and the rest of the CPU state and RAM are preserved. `UnsupportedOpcode` is an xEmu diagnostic stop. The core delivers no guest exception for it.
 
 `run(max_instructions)` repeats `step()` within a budget of successfully executed instructions. It reports `HaltInstruction`, `AlreadyHalted`, `UnsupportedOpcode`, or `InstructionLimit`, along with the executed count and the last step if one was attempted. HLT on the final permitted step reports `HaltInstruction`. A zero budget returns `InstructionLimit` without calling `step()`, including on an already halted CPU. The budget is a host control measured in instructions. It does not model CPU cycles.
 
@@ -71,7 +73,7 @@ The CLI demo uses an optional `run()` observer to print each executed instructio
 
 ## Planned
 
-- **Instruction decoding and execution:** use the standalone ModR/M decoder and address calculation for future memory operands and add prefixes, opcode groups, arithmetic flags and instruction-specific stack behavior.
+- **Instruction decoding and execution:** extend the existing ModR/M operand support and add prefixes, opcode groups, arithmetic flags and instruction-specific stack behavior.
 - **Memory Bus:** extend the existing 8086 RAM bus for future address widths and mappings as needed.
 - **I/O Bus:** route guest port accesses.
 - **Virtual Machine:** coordinate CPU, buses and devices.

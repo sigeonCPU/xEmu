@@ -11,6 +11,20 @@ std::optional<DecodedInstruction> decode_8086(Cpu8086& cpu, std::uint8_t opcode)
         return DecodedInstruction{MovReg16Immediate{static_cast<Register16>(register_code), cpu.fetch16()}, 3};
     }
 
+    if (opcode >= 0x88 && opcode <= 0x8B) {
+        const auto modrm = fetch_modrm_8086(cpu);
+        const auto length = static_cast<std::uint8_t>(2 + modrm.decoded.displacement_size());
+        const bool direction = (opcode & 2u) != 0;
+        const bool reg_mode = modrm.decoded.operand_kind() == ModRMOperandKind::Register;
+        if ((opcode & 1u) == 0) {
+            const Operand8 reg = static_cast<Register8>(modrm.decoded.reg);
+            const Operand8 rm = reg_mode ? Operand8{static_cast<Register8>(modrm.decoded.rm)} : Operand8{Memory8{modrm}};
+            return DecodedInstruction{Mov8{direction ? reg : rm, direction ? rm : reg}, length};
+        }
+        const Operand16 reg = static_cast<Register16>(modrm.decoded.reg);
+        const Operand16 rm = reg_mode ? Operand16{static_cast<Register16>(modrm.decoded.rm)} : Operand16{Memory16{modrm}};
+        return DecodedInstruction{Mov16{direction ? reg : rm, direction ? rm : reg}, length};
+    }
     switch (opcode) {
     case 0x90:
         return DecodedInstruction{NopInstruction{}, 1};

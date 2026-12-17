@@ -9,7 +9,7 @@
 
 - Task 8 — ModR/M Decoder: complete. The standalone decoder provides infrastructure for later instructions.
 - Task 9 — Effective Address Calculation: complete. The component resolves logical and physical addresses with default DS/SS selection.
-- Task 10 — MOV Register & Memory.
+- Task 10 — MOV Register & Memory: complete. Opcodes 88-8B transfer byte and word register and RAM operands.
 - Task 11 — MOV Immediate & Direct Address.
 - Task 12 — MOV Segment Registers.
 - Task 13 — Integration & NASM Examples.

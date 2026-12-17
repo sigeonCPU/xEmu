@@ -1,0 +1,26 @@
+# Progress
+
+Task 7 — First Public Release: local validation complete for 0.0.1 Pre-Alpha. MIT copyright is 2026 sigeonCPU. GitHub publication remains pending because GitHub CLI is unavailable.
+
+- Fresh Debug and Release builds passed 14/14 CTest tests each, with 210 scenarios per configuration and zero /W4 warnings.
+- A Release ASan build passed 14/14 after restoring /EHsc in the validation flags. The initial ASan runs omitted /EHsc and failed temporary-file cleanup during exception handling.
+- Release is x64, links the MSVC CRT statically and imports KERNEL32.dll. The executable is 317440 bytes.
+- All three NASM examples were assembled. The ZIP was extracted under a path with spaces and Cyrillic. Version, help, demo, all examples, debugger, file list and SHA-256 were checked.
+- Task 6 passed its independent technical audit. Its publication assessment records the state at that time. See [the historical audit](docs/audit-0.0.1.md).
+## Earlier milestones
+
+- Task 0 and Task 0.1: environment setup completed, reported PASS.
+- Task 1 — Project Foundation: complete.
+- Task 2 — Memory System: complete. Added RAM, a separate 8086 memory bus, segment translation, CLI status and memory tests.
+- Task 3 — Intel 8086 Core passed. Added encoded general, byte and segment register access, normalized FLAGS, CPU-only reset to `FFFF:0000` (physical `0xFFFF0`), halted state, instruction fetch and stack primitives. The CLI reports the initial CPU state.
+- Task 4 — Instruction Decoder & Execution passed. The interpreter executes all 18 supported opcodes across register-immediate MOV, NOP and HLT. `step()` and bounded `run()` return structured results. Unsupported opcodes preserve the starting IP and remain visible in the result.
+- Debug and Release both configured and rebuilt cleanly with MSVC and Ninja. All 15 compilation commands in each configuration used `/W4` and produced zero warnings.
+- All 11 CTest tests passed in each configuration. The native test programs covered 76 named scenarios (20 memory, 10 register, 8 FLAGS, 17 CPU core and 21 execution). The 6 CLI cases bring the total to 82 scenarios per configuration.
+- Both executables ran directly with no arguments, `--demo`, `--help`, `--version`, an unknown argument and an extra argument. The demo printed five executed instructions and exited successfully after HLT. NASM 3.02 independently assembled the exact bytes `B8 34 12 BB 78 56 B4 AB 90 F4`.
+- Git: local repository has no commits; project files remain untracked and build outputs are ignored.
+
+The current scope is partial Intel 8086 instruction execution with a 20-bit memory bus. Wider instruction coverage, hardware interrupts, prefetch and cycle timing, BIOS, devices, A20 gating and guest OS support remain future work. Version 0.0.1 Pre-Alpha covers this limited scope.
+
+Task 5 and Task 5.1 — Binary Loader & Debugger: validation complete. Clean Debug and Release builds have zero MSVC /W4 warnings and pass 14/14 CTest tests in each configuration. The original 82 scenarios remain; 11 loader, 49 CLI/integration and 49 synchronized debugger checks bring the total to 191 scenarios per configuration (previously 13 tests and 115 scenarios). The active debugger test changes and deletes the source file between commands and verifies restart against the original in-memory bytes, entry, halted state, statistics and execution. Exclusive Windows sharing verifies the loader's open failure and unchanged RAM. CLI tests cover exit codes 0–4; code 5 is an internal-error fallback and is not intentionally induced.
+
+Coverage review: loader range, empty, missing, directory, exclusive-open failure, Unicode names and atomic failure; CLI argument boundaries, duplicate and incompatible options, Unicode paths, tracing and exit codes; debugger commands, budgets, invalid input, EOF, RAM boundaries, reset, restart, stopped CPUs and independent sessions are automated. All three NASM examples were also assembled and executed separately; their equivalent machine bytes are covered by automatic tests. The existing CPU suite checks all 18 supported and 238 unsupported opcodes. An error occurring during the actual file read after a successful open was not safely and deterministically injected; source review confirms that a failed complete read throws before `Ram::load`. That review is not a runtime test. Clearing unrelated modified RAM on restart cannot be induced through the current read-only debugger and supported instruction set; source review confirms `ram.clear()` precedes reload.

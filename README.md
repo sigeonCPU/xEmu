@@ -1,0 +1,96 @@
+# xEmu
+
+xEmu is an independent experimental x86 PC emulator written from scratch in C++20. Its initial implementation focuses on the Intel 8086 instruction set and a modular emulation architecture.
+
+## Current development status
+
+**0.0.1 Pre-Alpha — very early development.** Only a small subset of Intel 8086 instructions is implemented. xEmu has no guest operating system support, BIOS, graphical frontend, or virtual hardware devices beyond the memory system. It does not use QEMU, Bochs, or another ready-made CPU engine.
+
+This project is unrelated to the similarly named [original Xbox emulator](https://xemu.app/).
+
+## Implemented features
+
+- A custom Intel 8086 interpreter with registers, FLAGS, reset, instruction fetch and stack primitives
+- 1 MiB RAM, 20-bit physical addressing and segmented addressing
+- Fetch–decode–execute, single stepping and bounded execution
+- Flat binary loading, instruction tracing and an interactive console debugger
+- Three NASM examples
+
+## Supported CPU instructions
+
+| Opcode | Instruction |
+| --- | --- |
+| B0–B7 | MOV r8, imm8 |
+| B8–BF | MOV r16, imm16 |
+| 90 | NOP |
+| F4 | HLT |
+
+These four forms cover 18 primary opcodes. Other opcodes stop execution with a diagnostic.
+
+## System requirements
+
+The binary targets Windows x64. Building requires MSVC C++ x64, the Windows SDK, CMake 3.24 or newer, Ninja and PowerShell. NASM is required only to assemble the examples. Release builds link the MSVC runtime statically and still use Windows system DLLs.
+
+## Quick start
+
+Extract the release ZIP and open PowerShell in its directory.
+
+~~~powershell
+./xEmu.exe --version
+./xEmu.exe --demo
+./xEmu.exe --run examples/hello8086.bin --trace
+./xEmu.exe --debug examples/hello8086.bin
+~~~
+
+## Building from source
+
+~~~powershell
+./scripts/build.ps1 Debug
+./scripts/test.ps1 Debug
+./scripts/build.ps1 Release
+./scripts/test.ps1 Release
+~~~
+
+The build scripts initialize the MSVC environment in the current process when needed. Build outputs are under `build/`.
+
+## Running binary programs
+
+~~~powershell
+./build/release/xEmu.exe --run ./build/examples/hello8086.bin --trace
+~~~
+
+The loader accepts nonempty flat binaries. Options include `--load-address HEX`, `--cs HEX`, `--ip HEX` and `--max-instructions N`. The default load address is 10000h and entry is 1000:0000. The entry must lie within the loaded image. Execution may continue outside the image in RAM.
+
+Exit codes are 0 for HLT or normal debugger exit, 1 for invalid arguments or entry, 2 for load errors, 3 for unsupported opcodes, 4 for instruction limits and 5 for internal errors.
+
+## Interactive debugger
+
+Run `xEmu.exe --debug <file>`. Commands are `help`, `regs`, `flags`, `step [N]`, `run [N]`, `mem ADDRESS [COUNT]`, `reset`, `restart`, `status` and `quit`. Counts are decimal and addresses hexadecimal. Reset preserves RAM; restart restores the original image and session statistics.
+
+## NASM examples
+
+~~~powershell
+./scripts/build-examples.ps1
+~~~
+
+Use `-NasmPath` if NASM is installed outside the default search locations. The examples are `hello8086`, `registers8086` and `unsupported`. The last intentionally stops with exit code 3.
+
+## Architecture
+
+The CLI hosts a CPU interpreter backed by a memory bus and RAM. The decoder, execution, loader and debugger are separate components. See [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Testing
+
+Run `./scripts/test.ps1 Debug` or `./scripts/test.ps1 Release`. See the [independent audit](docs/audit-0.0.1.md) for historical validation and limitations.
+
+## Roadmap
+
+The next planned version is **0.0.2 Pre-Alpha — ModR/M & Memory Operands**. See [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md).
+
+## Known limitations
+
+No guest OS, BIOS, interrupts, peripherals, GUI, cycle-accurate timing or complete 8086 compatibility. DOS, Windows and Linux guest programs are unsupported. Flat binaries are interpreted as raw bytes.
+
+## License
+
+[MIT](LICENSE), Copyright (c) 2026 sigeonCPU.

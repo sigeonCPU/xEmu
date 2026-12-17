@@ -22,7 +22,7 @@ struct Memory16 { MemoryAddress8086 addressing; };
 struct Immediate8 { std::uint8_t value; };
 struct Immediate16 { std::uint16_t value; };
 using Operand8 = std::variant<Register8, Memory8, Immediate8>;
-using Operand16 = std::variant<Register16, Memory16, Immediate16>;
+using Operand16 = std::variant<Register16, Memory16, Immediate16, SegmentRegister>;
 struct Mov8 { Operand8 destination; Operand8 source; };
 struct Mov16 { Operand16 destination; Operand16 source; };
 
@@ -35,4 +35,6 @@ struct DecodedInstruction {
     Operation8086 operation;
     std::uint8_t length;
 };
+
+enum class UnsupportedEncoding { None, MovToCs, SegmentRegisterCode };
 }

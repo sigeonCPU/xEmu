@@ -12,6 +12,7 @@
 namespace xemu {
 constexpr std::array byte_names{"AL", "CL", "DL", "BL", "AH", "CH", "DH", "BH"};
 constexpr std::array word_names{"AX", "CX", "DX", "BX", "SP", "BP", "SI", "DI"};
+constexpr std::array segment_names{"ES", "CS", "SS", "DS"};
 
 void format_memory(std::ostream& out, const FetchedModRM& m) {
     constexpr std::array forms{"", "BX+SI", "BX+DI", "BP+SI", "BP+DI", "SI", "DI", "BP", "BX", ""};
@@ -40,6 +41,7 @@ void format_operand(std::ostream& out, const Operand8& op) {
 }
 void format_operand(std::ostream& out, const Operand16& op) {
     if (const auto* r = std::get_if<Register16>(&op)) out << word_names.at(static_cast<std::uint8_t>(*r));
+    else if (const auto* segment = std::get_if<SegmentRegister>(&op)) out << segment_names.at(static_cast<std::uint8_t>(*segment));
     else if (const auto* memory = std::get_if<Memory16>(&op)) format_address(out, memory->addressing);
     else out << "0x" << std::setw(4) << std::get<Immediate16>(op).value;
 }

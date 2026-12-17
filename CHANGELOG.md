@@ -14,10 +14,12 @@
 
 - MOV A0-A3 accumulator/moffs and C6/C7 /0 immediate-to-r/m forms; unsupported group extensions stop diagnostically.
 - Six-byte instruction traces, all 512 C6/C7 combinations and the `immediate8086` example.
+- Segment-register MOV forms 8C and 8E, with separate segment operands and source addresses resolved before segment loads take effect. Unsupported segment codes and MOV to CS stop diagnostically.
+- Exhaustive tests for the 512 segment MOV ModR/M combinations and the `segments8086` NASM example.
 
 ### Changed
 
-- Source builds report `0.0.2 Pre-Alpha (WIP)`. The interpreter executes 28 primary opcodes. Subsequent instruction fetches see RAM writes immediately; hardware prefetch is not modeled.
+- Source builds report `0.0.2 Pre-Alpha (WIP)`. The interpreter executes 30 primary opcodes. Subsequent instruction fetches see RAM writes immediately; hardware prefetch is not modeled.
 
 ## [0.0.1-pre-alpha] - 2026-12-17
 

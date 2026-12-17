@@ -12,7 +12,7 @@ if (-not $NasmPath -or -not (Test-Path -LiteralPath $NasmPath -PathType Leaf)) {
 $root = Split-Path $PSScriptRoot -Parent
 $out = if ($OutputDirectory) { $OutputDirectory } else { Join-Path $root 'build/examples' }
 New-Item -ItemType Directory -Force -Path $out | Out-Null
-foreach ($name in @('hello8086', 'registers8086', 'unsupported', 'memory8086', 'immediate8086')) {
+foreach ($name in @('hello8086', 'registers8086', 'unsupported', 'memory8086', 'immediate8086', 'segments8086')) {
     & $NasmPath -f bin (Join-Path $root "examples/$name.asm") -o (Join-Path $out "$name.bin")
     if ($LASTEXITCODE -ne 0) { throw "NASM failed for $name ($LASTEXITCODE)." }
     Write-Host "Built $name.bin"

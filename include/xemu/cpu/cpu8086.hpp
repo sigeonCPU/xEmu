@@ -21,6 +21,7 @@ struct StepResult {
     std::optional<std::uint8_t> opcode{};
     std::optional<DecodedInstruction> instruction{};
     std::array<std::uint8_t, 6> bytes{};
+    UnsupportedEncoding unsupported_encoding = UnsupportedEncoding::None;
 
     [[nodiscard]] bool executed() const noexcept {
         return status == StepStatus::Executed || status == StepStatus::HaltInstruction;

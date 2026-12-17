@@ -18,7 +18,11 @@ Task 11 - MOV Immediate & Direct Address adds A0-A3 DS:moffs transfers and C6/C7
 
 Fresh Debug, Release and Release AddressSanitizer builds passed 18/18 CTest tests each, with 241 named scenarios and zero MSVC /W4 warnings. The new suite separately checks all 512 C6/C7 opcode/ModR/M combinations: 64 supported and 448 unsupported. NASM 3.02 assembled all five examples; `immediate8086` uses all six new opcodes and produces the expected debugger state.
 
-The execution core supports 28 primary opcodes and stops with `UnsupportedOpcode` for the other 228. C6/C7 support only /0. Segment overrides and segment-register MOV remain pending.
+Task 12 - MOV Segment Registers adds `8C` for ES, CS, SS and DS sources and `8E` for ES, SS and DS destinations. Segment registers are distinct word operands in the shared MOV implementation. Memory loads read through the old DS or SS before updating the destination. Segment MOV preserves FLAGS. Unsupported segment codes and MOV to CS stop with `UnsupportedOpcode`, restore IP and preserve CPU state and RAM. The stop delivers no guest exception.
+
+Fresh Debug, Release and Release MSVC AddressSanitizer builds passed 19/19 CTest tests each, with 251 named scenarios and zero MSVC /W4 warnings. The 10 new scenarios include a separate exhaustive matrix of 512 segment MOV combinations. For `8C`, 128 execute and 128 stop diagnostically. For `8E`, 96 execute and 160 stop diagnostically. The suite checks old and new DS/SS addressing, offset and physical wrapping, wrapped instruction fetch, stack primitives and original trace bytes after self-modification. NASM 3.02 assembled all six examples. `segments8086` halts after 18 instructions with the documented register values and memory words, and debugger restart restores its initial state.
+
+The execution core supports documented forms of 30 primary opcodes and stops with `UnsupportedOpcode` for the other 226. C6/C7 support only /0. Segment override prefixes remain future work. The Interrupts & I/O Bus milestone will address 8086/8088 interrupt recognition delays after segment loads, including revision differences.
 
 ## 0.0.1 Pre-Alpha
 

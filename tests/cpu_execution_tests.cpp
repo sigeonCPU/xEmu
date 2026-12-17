@@ -14,6 +14,7 @@ using namespace xemu;
 using xemu::test::check;
 
 constexpr std::uint16_t code_segment = 0x1200;
+constexpr std::uint16_t initial_es = 0x789A;
 constexpr std::uint32_t program_address = 0x12000;
 constexpr std::array word_registers{
     Register16::AX, Register16::CX, Register16::DX, Register16::BX,
@@ -37,7 +38,7 @@ struct Machine {
             cpu.registers().write(word_registers[index], initial_words[index]);
         }
         cpu.registers().write(SegmentRegister::CS, code_segment);
-        cpu.registers().write(SegmentRegister::ES, 0x789A);
+        cpu.registers().write(SegmentRegister::ES, initial_es);
         cpu.registers().write(SegmentRegister::SS, 0x2345);
         cpu.registers().write(SegmentRegister::DS, 0x6789);
         cpu.flags().write(0x0AD5);
@@ -50,13 +51,14 @@ struct Machine {
     }
 };
 
-void check_registers(const Cpu8086& cpu, const std::array<std::uint16_t, 8>& expected = initial_words) {
+void check_registers(const Cpu8086& cpu, const std::array<std::uint16_t, 8>& expected = initial_words,
+    std::uint16_t expected_es = initial_es) {
     const auto& regs = cpu.registers();
     for (std::size_t index = 0; index < word_registers.size(); ++index) {
         check(regs.read(word_registers[index]) == expected[index], "unexpected general register");
     }
     check(regs.read(SegmentRegister::CS) == code_segment, "CS changed");
-    check(regs.read(SegmentRegister::ES) == 0x789A, "ES changed");
+    check(regs.read(SegmentRegister::ES) == expected_es, "unexpected ES");
     check(regs.read(SegmentRegister::SS) == 0x2345, "SS changed");
     check(regs.read(SegmentRegister::DS) == 0x6789, "DS changed");
     check(cpu.flags().read() == 0xFAD7, "FLAGS changed");
@@ -215,7 +217,7 @@ int main() {
         const auto repeated = machine.cpu.step();
         check(repeated.status == StepStatus::UnsupportedOpcode && repeated.opcode == 0x00, "step skipped unknown opcode");
     });
-    suite.scenario("all 256 primary opcodes: 28 supported and 228 diagnostic stops", [] {
+    suite.scenario("all 256 primary opcodes: 30 supported and 226 diagnostic stops", [] {
         Machine machine;
         auto& cpu = machine.cpu;
         // A MOV AX, F490 followed by HLT also makes an observable trap after
@@ -226,9 +228,11 @@ int main() {
             0x12B8, 0x56B8, 0x9AB8, 0xDEB8, 0xB834, 0xB878, 0xB8BC, 0xB8F0
         };
         unsigned supported = 0;
+        unsigned unsupported = 0;
         for (unsigned opcode = 0; opcode <= 0xFF; ++opcode) {
             cpu.set_ip(1);
             cpu.set_halted(false);
+            cpu.registers().write(SegmentRegister::ES, initial_es);
             for (std::size_t i = 0; i < word_registers.size(); ++i) {
                 cpu.registers().write(word_registers[i], initial_words[i]);
             }
@@ -236,7 +240,9 @@ int main() {
             machine.ram.write8(program_address + 1, byte);
             const bool direct = opcode >= 0xA0 && opcode <= 0xA3;
             const bool group = opcode == 0xC6 || opcode == 0xC7;
-            machine.ram.write8(program_address + 2, direct ? 0 : (group || (opcode >= 0x88 && opcode <= 0x8B) ? 0xC0 : 0xB8));
+            const bool segment = opcode == 0x8C || opcode == 0x8E;
+            const bool modrm = group || segment || (opcode >= 0x88 && opcode <= 0x8B);
+            machine.ram.write8(program_address + 2, direct ? 0 : (modrm ? 0xC0 : 0xB8));
             machine.ram.write8(program_address + 3, direct ? 0 : 0x90);
             machine.ram.write8(0x67890, 0);
             machine.ram.write8(0x67891, 0);
@@ -245,10 +251,16 @@ int main() {
             check_start(step, code_segment, 1, program_address + 1);
             check(step.opcode == byte, "incorrect fetched opcode");
             auto expected = initial_words;
+            auto expected_es = initial_es;
             auto expected_ram = before;
             unsigned length = 0;
             if (opcode >= 0x88 && opcode <= 0x8B) {
                 length = 2;
+            } else if (segment) {
+                // C0 is the documented ES/AX register form in both directions.
+                length = 2;
+                if (opcode == 0x8C) expected[0] = initial_es;
+                else expected_es = initial_words[0];
             } else if (direct) {
                 length = 3;
                 if (opcode == 0xA0) expected[0] = 0x1200;
@@ -281,6 +293,7 @@ int main() {
                 check(step.status == (opcode == 0xF4 ? StepStatus::HaltInstruction : StepStatus::Executed),
                     "unexpected execution status");
             } else {
+                ++unsupported;
                 check(step.status == StepStatus::UnsupportedOpcode && !step.instruction, "expected diagnostic");
                 check(cpu.ip() == 1 && !cpu.halted(), "unsupported step changed execution state");
                 check_registers(cpu);
@@ -291,10 +304,10 @@ int main() {
             }
             check(step.executed() == (length != 0) && step.length() == length, "step metadata");
             check(cpu.ip() == 1 + length && cpu.halted() == (opcode == 0xF4), "IP or halted");
-            check_registers(cpu, expected);
+            check_registers(cpu, expected, expected_es);
             check_ram(machine.ram, expected_ram);
         }
-        check(supported == 28, "supported opcode count");
+        check(supported == 30 && unsupported == 226, "primary opcode counts");
     });
     suite.scenario("all 65536 MOV AX immediate values in bounded MOV/NOP/HLT sequences", [] {
         Machine machine;

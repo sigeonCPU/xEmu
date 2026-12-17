@@ -21,6 +21,7 @@ std::uint8_t read_operand(const Operand8& operand, const Registers8086& regs, Me
 }
 std::uint16_t read_operand(const Operand16& operand, const Registers8086& regs, MemoryBus& bus) {
     if (const auto* reg = std::get_if<Register16>(&operand)) return regs.read(*reg);
+    if (const auto* reg = std::get_if<SegmentRegister>(&operand)) return regs.read(*reg);
     if (const auto* immediate = std::get_if<Immediate16>(&operand)) return immediate->value;
     const auto address = resolve_address(std::get<Memory16>(operand).addressing, regs);
     const auto lo = bus.read8(address.physical_address);
@@ -34,6 +35,7 @@ void write_operand(const Operand8& operand, std::uint8_t value, Registers8086& r
 }
 void write_operand(const Operand16& operand, std::uint16_t value, Registers8086& regs, MemoryBus& bus) {
     if (const auto* reg = std::get_if<Register16>(&operand)) { regs.write(*reg, value); return; }
+    if (const auto* reg = std::get_if<SegmentRegister>(&operand)) { regs.write(*reg, value); return; }
     const auto address = resolve_address(std::get<Memory16>(operand).addressing, regs);
     bus.write8(address.physical_address, static_cast<std::uint8_t>(value));
     bus.write8(physical_address_8086(address.segment, static_cast<std::uint16_t>(address.offset + 1u)), static_cast<std::uint8_t>(value >> 8u));
@@ -53,7 +55,7 @@ StepResult Cpu8086::step() {
 
     const auto opcode = fetch8();
     result.opcode = opcode;
-    result.instruction = decode_8086(*this, opcode);
+    result.instruction = decode_8086(*this, opcode, &result.unsupported_encoding);
     if (!result.instruction) {
         set_ip(result.ip);
         result.status = StepStatus::UnsupportedOpcode;

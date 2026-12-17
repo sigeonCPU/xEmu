@@ -16,7 +16,7 @@ This project is unrelated to the similarly named [original Xbox emulator](https:
 - 8086 ModR/M decoding and displacement fetch for register and memory instructions
 - Effective address calculation for 8086 memory operands, with default DS/SS selection and 20-bit physical translation
 - Flat binary loading, instruction tracing and an interactive console debugger
-- Five NASM examples
+- Six NASM examples
 
 ## Supported CPU instructions
 
@@ -26,6 +26,8 @@ This project is unrelated to the similarly named [original Xbox emulator](https:
 | 89 | MOV r/m16, r16 |
 | 8A | MOV r8, r/m8 |
 | 8B | MOV r16, r/m16 |
+| 8C | MOV r/m16, Sreg (ES, CS, SS, DS) |
+| 8E | MOV Sreg, r/m16 (ES, SS, DS) |
 | A0-A3 | MOV accumulator, moffs / MOV moffs, accumulator |
 | C6 /0 | MOV r/m8, imm8 |
 | C7 /0 | MOV r/m16, imm16 |
@@ -34,7 +36,9 @@ This project is unrelated to the similarly named [original Xbox emulator](https:
 | 90 | NOP |
 | F4 | HLT |
 
-These forms cover 28 primary opcodes. The other 228 stop execution with `UnsupportedOpcode`; C6/C7 support only the /0 extension. The moffs form contains a 16-bit DS offset and no ModR/M byte. Immediate memory destinations are displayed with BYTE or WORD, and the longest supported instructions are six bytes. Memory operands default to SS for BP-based addresses and DS otherwise. Word accesses wrap the 16-bit offset within the segment before translating each byte, and physical addresses wrap at 20 bits.
+These forms cover 30 primary opcodes. The other 226 stop execution with `UnsupportedOpcode`. C6/C7 support only the /0 extension. The moffs form contains a 16-bit DS offset and has no ModR/M byte. Immediate memory destinations are displayed with BYTE or WORD, and the longest supported instructions are six bytes. Memory operands default to SS for BP-based addresses and DS otherwise. Word accesses wrap the 16-bit offset within the segment before translating each byte, and physical addresses wrap at 20 bits.
+
+For segment MOV, ModR/M REG codes `000`, `001`, `010` and `011` select ES, CS, SS and DS. Codes `100`–`111` and attempts to load CS stop with `UnsupportedOpcode`, preserve CPU state and RAM, and leave IP at the start of the instruction. A memory source is read using the old DS or SS before the destination segment changes. Segment MOV preserves FLAGS, including IF and TF. Interrupt inhibition after segment loads is deferred to the Interrupts & I/O Bus milestone. See [architecture](ARCHITECTURE.md#segment-register-mov).
 
 ## System requirements
 
@@ -82,7 +86,7 @@ Run `xEmu.exe --debug <file>`. Commands are `help`, `regs`, `flags`, `step [N]`,
 ./scripts/build-examples.ps1
 ~~~
 
-Use `-NasmPath` if NASM is installed outside the default search locations. The examples are `hello8086`, `registers8086`, `memory8086`, `immediate8086` and `unsupported`. The unsupported example intentionally stops with exit code 3.
+Use `-NasmPath` if NASM is installed outside the default search locations. The examples are `hello8086`, `registers8086`, `memory8086`, `immediate8086`, `segments8086` and `unsupported`. The unsupported example intentionally stops with exit code 3. See [example commands and expected results](examples/README.md).
 
 ## Architecture
 
@@ -94,7 +98,7 @@ Run `./scripts/test.ps1 Debug` or `./scripts/test.ps1 Release`. The tests exerci
 
 ## Roadmap
 
-**0.0.2 Pre-Alpha — ModR/M & Memory Operands** now includes register and RAM MOV operands. See [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md).
+**0.0.2 Pre-Alpha — ModR/M & Memory Operands** now includes the planned segment-register MOV forms. See [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md).
 
 ## Known limitations
 

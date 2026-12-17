@@ -11,9 +11,9 @@
 - Task 9 — Effective Address Calculation: complete. The component resolves logical and physical addresses with default DS/SS selection.
 - Task 10 — MOV Register & Memory: complete. Opcodes 88-8B transfer byte and word register and RAM operands.
 - Task 11 — MOV Immediate & Direct Address: complete. A0-A3 and C6/C7 /0 are supported.
-- Task 12 — MOV Segment Registers.
+- Task 12 — MOV Segment Registers: complete. Opcodes 8C and 8E complete the planned 0.0.2 instruction forms across 30 primary opcodes.
 - Task 13 — Integration & NASM Examples.
 - Task 14 — Independent Audit.
 - Task 15 — Release 0.0.2.
 
-I/O, virtual devices, BIOS, guest OS boot and a graphical frontend remain future work.
+At the Interrupts & I/O Bus milestone, investigate and implement 8086/8088 interrupt recognition delays after segment loads, accounting for CPU revision differences. Virtual devices, BIOS, guest OS boot and a graphical frontend remain future work.

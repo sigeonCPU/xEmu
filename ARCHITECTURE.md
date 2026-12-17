@@ -57,13 +57,31 @@ The address form selects the default segment even when BP contains zero. `Fetche
 
 Memory operands retain either the fetched ModR/M representation or a separate 16-bit moffs offset until execution; moffs always defaults to DS and has no ModR/M byte. Immediate byte and word operands retain their fetched values; the existing address calculator supplies the logical `segment:offset` and physical address. BP-based forms select SS, all other forms select DS. Segment overrides remain unsupported.
 
-For memory words, each byte is translated separately using the original segment and the 16-bit wrapped offset plus one; physical wrapping remains 20-bit. This matches the stack primitives and differs from physical bus word operations, which have no segment context. Intel documents the 8086 offset rule in [Segment Wraparound](https://www.intel.com/content/dam/www/public/us/en/documents/manuals/64-ia-32-architectures-software-developer-vol-3b-part-2-manual.pdf#page=577). Operand reads precede destination writes, so address registers and overlapping byte registers use the original state.
+For memory words, each byte is translated separately using the original segment and a 16-bit offset. The second byte uses the offset plus one modulo 65,536. Both physical addresses wrap at 20 bits. The stack primitives use the same rule. Physical bus word operations have no segment context. Task 14 will audit the segment wrap behavior against the original 8086. Operand reads precede destination writes, so address registers and overlapping byte registers use the original state.
+
+### Segment-register MOV
+
+`8C` copies a segment register to `r/m16`. `8E` loads ES, SS or DS from `r/m16`. The ModR/M REG field selects the segment, while R/M uses the ordinary word GPR or memory encoding. Both opcodes have length two, three or four bytes according to displacement size.
+
+| ModR/M REG | Segment | `8C` source | `8E` destination |
+| --- | --- | --- | --- |
+| `000` | ES | Supported | Supported |
+| `001` | CS | Supported | Unsupported |
+| `010` | SS | Supported | Supported |
+| `011` | DS | Supported | Supported |
+| `100`–`111` | Unsupported | Unsupported | Unsupported |
+
+`Operand16` holds `SegmentRegister` as a distinct alternative and the shared `Mov16` path reads and writes `Registers8086` directly. For memory sources, MOV resolves the address and reads the complete word before writing the destination. `MOV DS, [BX]` reads using the old DS and `MOV SS, [BP]` reads using the old SS. Later instructions and stack primitives use the updated segment. Segment loads store the raw 16-bit value and preserve all FLAGS, including IF and TF.
+
+The unsupported forms return `UnsupportedOpcode` with a segment-encoding diagnostic. The step restores its starting IP and preserves the remaining CPU state and RAM. The run stops before later instructions and excludes the rejected step from its count. This is an emulator diagnostic with no guest exception delivery. Undocumented segment aliases and MOV to CS are outside the 0.0.2 model.
+
+At the Interrupts & I/O Bus milestone, investigate and implement interrupt recognition delays after segment loads on the original Intel 8086/8088, including CPU revision differences. Treat modern Intel MOV documentation as a reference for later CPUs and verify historical behavior separately. [8086/8088 behavior notes](https://www.pcjs.org/documents/manuals/intel/8086/) · [Modern Intel MOV reference](https://intel.github.io/SDM/instruction/MOV.html)
 
 ### Fetch, decode and execute
 
 1. `Cpu8086::step()` records the starting CS, IP and physical address. If the CPU is already halted, it returns `AlreadyHalted` before any memory read.
-2. It fetches one opcode from RAM. `decode_8086()` identifies the operation and fetches the required immediate via `fetch8()` or `fetch16()`. The decoded operation has typed operands and a byte length. MOV operands distinguish byte and word registers and byte and word memory; immediate forms retain their existing typed values. The decoder only advances IP during operand fetch.
-3. The interpreter applies the decoded operation. Opcodes `88-8B` transfer register and memory operands; `A0-A3` transfer accumulator and DS:moffs; `C6/C7` transfer an immediate to r/m only for ModR/M extension /0; `B0–B7` and `B8–BF` write a register, `90` executes NOP, and `F4` sets the halted state after fetch has advanced IP. A completed HLT returns `HaltInstruction` and counts as an executed instruction.
+2. It fetches one opcode from RAM. `decode_8086()` identifies the operation and fetches any ModR/M, displacement or immediate bytes via the CPU fetch API. The decoded operation has typed operands and a byte length. MOV operands distinguish byte and word registers, segment registers and byte and word memory. Immediate forms retain their existing typed values. The decoder only advances IP during operand fetch.
+3. The interpreter applies the decoded operation. Opcodes `88-8B` transfer register and memory operands. `8C` and `8E` transfer segment operands. `A0-A3` transfer between the accumulator and DS:moffs. `C6/C7` transfer an immediate to r/m for ModR/M extension /0. `B0–B7` and `B8–BF` write a register, `90` executes NOP, and `F4` sets the halted state after fetch has advanced IP. A completed HLT returns `HaltInstruction` and counts as an executed instruction. Together these forms cover 30 primary opcodes.
 
 `StepResult` carries the status, starting addresses, optional opcode, decoded instruction and the original instruction bytes captured before execution. The trace formatter uses those bytes and decoded operands even when a MOV overwrites its own instruction. The current maximum instruction length and byte buffer are six bytes; immediate memory destinations include BYTE or WORD in the trace. `executed()` is true for ordinary execution and HLT. `length()` returns zero when the step executes no instruction. For an unsupported opcode, the result retains the fetched opcode, `step()` restores the starting IP even after wraparound, and the rest of the CPU state and RAM are preserved. Unsupported C6/C7 extensions /1 through /7 also restore IP and preserve state; they are not modeled as a hardware exception or undocumented alias. `UnsupportedOpcode` is an xEmu diagnostic stop. The core delivers no guest exception for it.
 

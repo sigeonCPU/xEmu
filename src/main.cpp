@@ -41,7 +41,18 @@ void report(const xemu::RunResult& result) {
     if (result.reason == xemu::RunStopReason::UnsupportedOpcode && result.last_step) {
         const auto& s = *result.last_step;
         std::cout << std::hex << std::uppercase << std::setfill('0') << "Unsupported opcode: " << std::setw(2) << static_cast<unsigned>(*s.opcode)
-            << " at " << std::setw(4) << s.cs << ':' << std::setw(4) << s.ip << " physical 0x" << std::setw(5) << s.physical_address << std::dec << '\n';
+            << " at " << std::setw(4) << s.cs << ':' << std::setw(4) << s.ip << " physical 0x" << std::setw(5) << s.physical_address << std::dec;
+        switch (s.unsupported_encoding) {
+        case xemu::UnsupportedEncoding::MovToCs:
+            std::cout << " (MOV to CS is unsupported)";
+            break;
+        case xemu::UnsupportedEncoding::SegmentRegisterCode:
+            std::cout << " (segment register REG must be 0 through 3)";
+            break;
+        case xemu::UnsupportedEncoding::None:
+            break;
+        }
+        std::cout << '\n';
     }
     std::cout << "Stop reason: " << xemu::stop_reason(result.reason) << "\nInstructions executed: " << result.instructions_executed << '\n';
 }

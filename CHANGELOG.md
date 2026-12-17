@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Standalone 8086 ModR/M decoding and displacement fetch for future memory operands. The component recognizes register and memory forms, direct addressing, and all displacement sizes.
+- Exhaustive tests for all 256 ModR/M bytes and all 256 `disp8` values, with additional word, wrapping and state preservation tests.
+
+### Changed
+
+- Source builds report `0.0.2 Pre-Alpha (WIP)`. The interpreter still executes the 18 primary opcodes from 0.0.1.
+
 ## [0.0.1-pre-alpha] - 2026-12-17
 
 ### Added

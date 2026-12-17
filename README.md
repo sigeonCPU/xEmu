@@ -4,7 +4,7 @@ xEmu is an independent experimental x86 PC emulator written from scratch in C++2
 
 ## Current development status
 
-**0.0.1 Pre-Alpha — very early development.** Only a small subset of Intel 8086 instructions is implemented. xEmu has no guest operating system support, BIOS, graphical frontend, or virtual hardware devices beyond the memory system. It does not use QEMU, Bochs, or another ready-made CPU engine.
+**0.0.2 Pre-Alpha (WIP) — ModR/M & Memory Operands.** Only a small subset of Intel 8086 instructions is implemented. xEmu has no guest operating system support, BIOS, graphical frontend, or virtual hardware devices beyond the memory system. It does not use QEMU, Bochs, or another ready-made CPU engine.
 
 This project is unrelated to the similarly named [original Xbox emulator](https://xemu.app/).
 
@@ -13,6 +13,7 @@ This project is unrelated to the similarly named [original Xbox emulator](https:
 - A custom Intel 8086 interpreter with registers, FLAGS, reset, instruction fetch and stack primitives
 - 1 MiB RAM, 20-bit physical addressing and segmented addressing
 - Fetch–decode–execute, single stepping and bounded execution
+- Standalone 8086 ModR/M decoding and displacement fetch infrastructure for future memory instructions
 - Flat binary loading, instruction tracing and an interactive console debugger
 - Three NASM examples
 
@@ -25,7 +26,7 @@ This project is unrelated to the similarly named [original Xbox emulator](https:
 | 90 | NOP |
 | F4 | HLT |
 
-These four forms cover 18 primary opcodes. Other opcodes stop execution with a diagnostic.
+These four forms cover 18 primary opcodes. The other 238 stop execution with `UnsupportedOpcode`. Instructions that use ModR/M are still pending.
 
 ## System requirements
 
@@ -81,11 +82,11 @@ The CLI hosts a CPU interpreter backed by a memory bus and RAM. The decoder, exe
 
 ## Testing
 
-Run `./scripts/test.ps1 Debug` or `./scripts/test.ps1 Release`. See the [independent audit](docs/audit-0.0.1.md) for historical validation and limitations.
+Run `./scripts/test.ps1 Debug` or `./scripts/test.ps1 Release`. The tests exercise every primary opcode, every ModR/M byte and every signed `disp8` encoding. See the [independent audit](docs/audit-0.0.1.md) for historical validation and limitations.
 
 ## Roadmap
 
-The next planned version is **0.0.2 Pre-Alpha — ModR/M & Memory Operands**. See [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md).
+Development of **0.0.2 Pre-Alpha — ModR/M & Memory Operands** starts with standalone ModR/M decoding. See [ROADMAP.md](ROADMAP.md) and [PROGRESS.md](PROGRESS.md).
 
 ## Known limitations
 

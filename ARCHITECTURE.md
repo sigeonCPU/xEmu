@@ -24,6 +24,21 @@ Construction calls `reset()`. The core sets `CS=FFFF`, `IP=0000` and `FLAGS=F002
 
 `push16()` decrements SP by two before writing a word at `SS:SP`. `pop16()` reads a word at `SS:SP` before incrementing SP by two. Both SP arithmetic and the offset of the second byte wrap modulo 65,536. The CPU translates each byte separately. A word at `1234:FFFF` uses `1234:FFFF` and `1234:0000`. A word at `FFFF:000F` uses physical addresses `FFFFF` and `00000` through 20-bit wrapping. Direct bus word operations have no segment context. These primitives do not implement stack opcodes.
 
+### 8086 ModR/M decoder
+
+`decode_modrm_8086(byte)` is a pure function that returns `DecodedModRM` with the raw MOD, REG and R/M fields, the effective address form and the displacement kind. `operand_kind()` reports register or memory, and `displacement_size()` gives the number of extra stream bytes. The opcode will determine how to interpret REG and register-mode R/M.
+
+| MOD | R/M operand | Displacement |
+| --- | --- | --- |
+| `00` | Memory, with `110` selecting `DirectAddress16` | None, except two bytes for the direct address |
+| `01` | Memory, with `110` selecting BP | One signed byte |
+| `10` | Memory, with `110` selecting BP | One 16-bit displacement |
+| `11` | Register code | None |
+
+`fetch_modrm_8086(cpu)` reads the ModR/M byte and its displacement from CS:IP through `fetch8()` and `fetch16()`, advancing only IP. `FetchedModRM` preserves the raw displacement bits. Its `displacement_value()` returns zero for an absent displacement, −128 through 127 for `Disp8`, and 0 through 65,535 for `Disp16` and `DirectAddress16`.
+
+The standalone decoder is infrastructure for future instruction decoding. Operand address calculation and segment selection are pending. `step()` and `run()` still execute the four forms listed below.
+
 ### Fetch, decode and execute
 
 1. `Cpu8086::step()` records the starting CS, IP and physical address. If the CPU is already halted, it returns `AlreadyHalted` before any memory read.
@@ -38,7 +53,7 @@ The CLI demo uses an optional `run()` observer to print each executed instructio
 
 ## Planned
 
-- **Instruction decoding and execution:** extend the four current forms with ModR/M, prefixes, displacements, memory operands, opcode groups, arithmetic flags and instruction-specific stack behavior.
+- **Instruction decoding and execution:** use the standalone ModR/M decoder for future memory operands and add prefixes, opcode groups, arithmetic flags and instruction-specific stack behavior.
 - **Memory Bus:** extend the existing 8086 RAM bus for future address widths and mappings as needed.
 - **I/O Bus:** route guest port accesses.
 - **Virtual Machine:** coordinate CPU, buses and devices.

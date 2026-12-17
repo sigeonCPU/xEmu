@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(xEmu VERSION 0.0.1 LANGUAGES CXX)
+project(xEmu VERSION 0.0.2 LANGUAGES CXX)
 
 if(NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(FATAL_ERROR "xEmu requires MSVC targeting Windows x64")
@@ -26,7 +26,7 @@ if(CMAKE_GENERATOR STREQUAL "Ninja" AND CMAKE_CL_SHOWINCLUDES_PREFIX MATCHES "[^
     endif()
 endif()
 
-set(XEMU_VERSION_LABEL "Pre-Alpha")
+set(XEMU_VERSION_LABEL "Pre-Alpha (WIP)")
 configure_file(include/xemu/version.hpp.in generated/xemu/version.hpp @ONLY)
 add_library(xemu_core STATIC
     src/core.cpp
@@ -36,6 +36,7 @@ add_library(xemu_core STATIC
     src/cpu/decoder.cpp
     src/cpu/execution.cpp
     src/cpu/flags.cpp
+    src/cpu/modrm.cpp
     src/cpu/registers.cpp
     src/memory/ram.cpp
     src/memory/memory_bus.cpp)
@@ -51,7 +52,7 @@ if(BUILD_TESTING)
     target_link_libraries(memory_tests PRIVATE xemu_core)
     target_compile_options(memory_tests PRIVATE /W4)
     add_test(NAME memory COMMAND memory_tests)
-    foreach(component IN ITEMS cpu_register cpu_flags cpu_core cpu_execution)
+    foreach(component IN ITEMS cpu_register cpu_flags cpu_core cpu_execution modrm)
         add_executable(${component}_tests tests/${component}_tests.cpp)
         target_link_libraries(${component}_tests PRIVATE xemu_core)
         target_compile_options(${component}_tests PRIVATE /W4)

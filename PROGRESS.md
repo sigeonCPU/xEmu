@@ -1,6 +1,16 @@
 # Progress
 
-Task 7 — First Public Release: local validation complete for 0.0.1 Pre-Alpha. MIT copyright is 2026 sigeonCPU. GitHub publication remains pending because GitHub CLI is unavailable.
+## 0.0.2 Pre-Alpha (WIP)
+
+Task 8 — ModR/M Decoder provides a pure 8086 byte decoder and a stream reader that uses the existing CPU fetch API. The decoder identifies register and memory forms, separates direct addresses from BP-based forms and preserves both raw displacement bits and the interpreted value.
+
+Fresh Debug, Release and Release AddressSanitizer builds passed 15/15 CTest tests each, up from 14. The new suite adds 10 named scenarios, for 220 per configuration, and separately iterates all 256 ModR/M bytes and all 256 `disp8` encodings. MSVC `/W4` reported zero warnings. Both standard builds ran `--version`, `--demo` and the NASM-built `hello8086.bin`. Ninja rebuilt both ModR/M translation units after a header timestamp change under localized MSVC.
+
+The execution core supports 18 primary opcodes and stops with `UnsupportedOpcode` for the other 238. Effective address calculation, segment selection and execution of instructions that use ModR/M are pending.
+
+## 0.0.1 Pre-Alpha
+
+Task 7 — First Public Release: published on GitHub as `v0.0.1-pre-alpha`. MIT copyright is 2026 sigeonCPU.
 
 - Fresh Debug and Release builds passed 14/14 CTest tests each, with 210 scenarios per configuration and zero /W4 warnings.
 - A Release ASan build passed 14/14 after restoring /EHsc in the validation flags. The initial ASan runs omitted /EHsc and failed temporary-file cleanup during exception handling.
@@ -17,9 +27,6 @@ Task 7 — First Public Release: local validation complete for 0.0.1 Pre-Alpha. 
 - Debug and Release both configured and rebuilt cleanly with MSVC and Ninja. All 15 compilation commands in each configuration used `/W4` and produced zero warnings.
 - All 11 CTest tests passed in each configuration. The native test programs covered 76 named scenarios (20 memory, 10 register, 8 FLAGS, 17 CPU core and 21 execution). The 6 CLI cases bring the total to 82 scenarios per configuration.
 - Both executables ran directly with no arguments, `--demo`, `--help`, `--version`, an unknown argument and an extra argument. The demo printed five executed instructions and exited successfully after HLT. NASM 3.02 independently assembled the exact bytes `B8 34 12 BB 78 56 B4 AB 90 F4`.
-- Git: local repository has no commits; project files remain untracked and build outputs are ignored.
-
-The current scope is partial Intel 8086 instruction execution with a 20-bit memory bus. Wider instruction coverage, hardware interrupts, prefetch and cycle timing, BIOS, devices, A20 gating and guest OS support remain future work. Version 0.0.1 Pre-Alpha covers this limited scope.
 
 Task 5 and Task 5.1 — Binary Loader & Debugger: validation complete. Clean Debug and Release builds have zero MSVC /W4 warnings and pass 14/14 CTest tests in each configuration. The original 82 scenarios remain; 11 loader, 49 CLI/integration and 49 synchronized debugger checks bring the total to 191 scenarios per configuration (previously 13 tests and 115 scenarios). The active debugger test changes and deletes the source file between commands and verifies restart against the original in-memory bytes, entry, halted state, statistics and execution. Exclusive Windows sharing verifies the loader's open failure and unchanged RAM. CLI tests cover exit codes 0–4; code 5 is an internal-error fallback and is not intentionally induced.
 

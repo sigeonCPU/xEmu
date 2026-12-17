@@ -12,8 +12,10 @@
 - Task 10 — MOV Register & Memory: complete. Opcodes 88-8B transfer byte and word register and RAM operands.
 - Task 11 — MOV Immediate & Direct Address: complete. A0-A3 and C6/C7 /0 are supported.
 - Task 12 — MOV Segment Registers: complete. Opcodes 8C and 8E complete the planned 0.0.2 instruction forms across 30 primary opcodes.
-- Task 13 — Integration & NASM Examples.
+- Task 13 — Integration & NASM Examples: complete; independent review remains pending.
 - Task 14 — Independent Audit.
 - Task 15 — Release 0.0.2.
 
 At the Interrupts & I/O Bus milestone, investigate and implement 8086/8088 interrupt recognition delays after segment loads, accounting for CPU revision differences. Virtual devices, BIOS, guest OS boot and a graphical frontend remain future work.
+
+The [audit preparation](docs/audit-preparation-0.0.2.md) is not an independent audit; Task 14 remains outstanding.

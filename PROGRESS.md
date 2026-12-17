@@ -2,6 +2,8 @@
 
 ## 0.0.2 Pre-Alpha (WIP)
 
+Task 13 integration adds 22 named scenarios, for 273 per configuration. Fresh Debug, Release and Release MSVC AddressSanitizer builds passed 20/20 CTest each; after adding the IP wrap case, the integration test passed again in all three. Fresh builds produced no MSVC /W4 warnings or ASan diagnostics. All seven NASM examples were assembled and executed in all three configurations; the unsupported example intentionally exits 3. Ninja rebuilt dependent sources after the ModR/M header timestamp changed. The NASM integration example executes 32 instructions including HLT. See [instruction support](docs/instruction-support.md) and [audit preparation](docs/audit-preparation-0.0.2.md); Task 14 remains outstanding.
+
 Task 8 — ModR/M Decoder provides a pure 8086 byte decoder and a stream reader that uses the existing CPU fetch API. The decoder identifies register and memory forms, separates direct addresses from BP-based forms and preserves both raw displacement bits and the interpreted value.
 
 Fresh Debug, Release and Release AddressSanitizer builds passed 15/15 CTest tests each, up from 14. The new suite adds 10 named scenarios, for 220 per configuration, and separately iterates all 256 ModR/M bytes and all 256 `disp8` encodings. MSVC `/W4` reported zero warnings. Both standard builds ran `--version`, `--demo` and the NASM-built `hello8086.bin`. Ninja rebuilt both ModR/M translation units after a header timestamp change under localized MSVC.

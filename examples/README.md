@@ -1,6 +1,6 @@
 # NASM examples
 
-From a source checkout, run `./scripts/build-examples.ps1` to assemble all six sources into `build/examples`. Use `-NasmPath` to select a NASM executable. With a current build, run the examples as follows.
+From a source checkout, run `./scripts/build-examples.ps1` to assemble all seven sources into `build/examples`. Use `-NasmPath` to select a NASM executable. With a current build, run the examples as follows.
 
 ~~~powershell
 ./build/release/xEmu.exe --run ./build/examples/hello8086.bin --trace
@@ -26,3 +26,23 @@ Open it with `./build/release/xEmu.exe --debug ./build/examples/segments8086.bin
 `memory8086` writes and reads byte and word operands. At HLT it leaves AX=ABAB, BX=2000, CX=DX=1234 and RAM at 02000h as `34 12 AB` after nine instructions.
 
 `immediate8086` executes seven instructions, leaving AX=12AB and RAM at 02000h as `34 12 AB 00 AB 12 AB`. It demonstrates C6/C7 /0 and A0-A3.
+
+
+`integration8086` combines register, memory, segment and immediate transfers. Run:
+
+~~~powershell
+./build/release/xEmu.exe --run ./build/examples/integration8086.bin --trace
+./build/release/xEmu.exe --debug ./build/examples/integration8086.bin
+~~~
+
+At default entry it halts after 32 instructions with `AX=EFBC BX=0100 CX=EFBC DX=5678 SP=FFFE BP=0200 SI=0020 DI=0040`, `CS=1000 DS=2000 SS=4000 ES=2000 IP=0061 FLAGS=F002`.
+
+| Debugger command | Expected bytes |
+| --- | --- |
+| `mem 200ff 1` | `AB` |
+| `mem 20120 2` | `34 12` |
+| `mem 40250 2` | `78 56` |
+| `mem 20300 6` | `BC 9A BC 9A BC EF` |
+| `mem 20310 8` | `00 20 00 40 00 10 00 30` |
+
+NASM chooses valid encodings; this example alone does not cover every supported primary opcode.

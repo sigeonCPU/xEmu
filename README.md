@@ -16,7 +16,7 @@ This project is unrelated to the similarly named [original Xbox emulator](https:
 - 8086 ModR/M decoding and displacement fetch for register and memory instructions
 - Effective address calculation for 8086 memory operands, with default DS/SS selection and 20-bit physical translation
 - Flat binary loading, instruction tracing and an interactive console debugger
-- Six NASM examples
+- Seven NASM examples
 
 ## Supported CPU instructions
 
@@ -86,7 +86,7 @@ Run `xEmu.exe --debug <file>`. Commands are `help`, `regs`, `flags`, `step [N]`,
 ./scripts/build-examples.ps1
 ~~~
 
-Use `-NasmPath` if NASM is installed outside the default search locations. The examples are `hello8086`, `registers8086`, `memory8086`, `immediate8086`, `segments8086` and `unsupported`. The unsupported example intentionally stops with exit code 3. See [example commands and expected results](examples/README.md).
+Use `-NasmPath` if NASM is installed outside the default search locations. The examples are `hello8086`, `registers8086`, `memory8086`, `immediate8086`, `segments8086`, `integration8086` and `unsupported`. The unsupported example intentionally stops with exit code 3. See [example commands and expected results](examples/README.md).
 
 ## Architecture
 
@@ -107,3 +107,5 @@ No guest OS, BIOS, interrupts, peripherals, GUI, cycle-accurate timing or comple
 ## License
 
 [MIT](LICENSE), Copyright (c) 2026 sigeonCPU.
+
+See the [instruction support matrix](docs/instruction-support.md) and [0.0.2 audit preparation](docs/audit-preparation-0.0.2.md). Independent audit remains outstanding.

@@ -67,6 +67,8 @@ if(BUILD_TESTING)
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/task5_tests.ps1" -Executable "$<TARGET_FILE:xEmu>" -TempDir "${CMAKE_CURRENT_BINARY_DIR}/task5-tests")
     add_test(NAME debugger_validation COMMAND powershell -NoProfile -ExecutionPolicy Bypass -File
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/debugger_validation.ps1" -Executable "$<TARGET_FILE:xEmu>")
+    add_test(NAME task13_integration COMMAND powershell -NoProfile -ExecutionPolicy Bypass -File
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/task13_tests.ps1" -Executable "$<TARGET_FILE:xEmu>" -TempDir "${CMAKE_CURRENT_BINARY_DIR}/task13-tests")
     foreach(case IN ITEMS banner help version unknown extra demo)
         add_test(NAME cli_${case} COMMAND "${CMAKE_COMMAND}"
             "-DEXECUTABLE=$<TARGET_FILE:xEmu>" "-DCASE=${case}"

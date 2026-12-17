@@ -17,6 +17,8 @@
 - Segment-register MOV forms 8C and 8E, with separate segment operands and source addresses resolved before segment loads take effect. Unsupported segment codes and MOV to CS stop diagnostically.
 - Exhaustive tests for the 512 segment MOV ModR/M combinations and the `segments8086` NASM example.
 
+- Task 13 integration example, cross-component checks and audit preparation.
+
 ### Changed
 
 - Source builds report `0.0.2 Pre-Alpha (WIP)`. The interpreter executes 30 primary opcodes. Subsequent instruction fetches see RAM writes immediately; hardware prefetch is not modeled.

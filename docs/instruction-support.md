@@ -1,4 +1,4 @@
-# Instruction support — 0.0.2 Pre-Alpha (WIP)
+# Instruction support — 0.0.2 Pre-Alpha
 
 The core supports forms of 30 primary opcodes; the other 226 stop diagnostically. This is not a percentage of 8086 compatibility. `cpu_execution` tests all 256 primary values; other suites enumerate the ModR/M combinations.
 

@@ -14,7 +14,7 @@
 - Task 12 — MOV Segment Registers: complete. Opcodes 8C and 8E complete the planned 0.0.2 instruction forms across 30 primary opcodes.
 - Task 13 — Integration & NASM Examples: complete.
 - Task 14 — [Independent technical and hardware audit](docs/audit-0.0.2.md) complete.
-- Task 15 — Release 0.0.2.
+- Task 15 — Release 0.0.2: final version and release packaging.
 
 At the Interrupts & I/O Bus milestone, investigate and implement 8086/8088 interrupt recognition delays after segment loads, accounting for CPU revision differences. Virtual devices, BIOS, guest OS boot and a graphical frontend remain future work.
 

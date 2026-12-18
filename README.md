@@ -4,7 +4,7 @@ xEmu is an independent experimental x86 PC emulator written from scratch in C++2
 
 ## Current development status
 
-**0.0.2 Pre-Alpha (WIP) — ModR/M & Memory Operands.** Only a small subset of Intel 8086 instructions is implemented. xEmu has no guest operating system support, BIOS, graphical frontend, or virtual hardware devices beyond the memory system. It does not use QEMU, Bochs, or another ready-made CPU engine.
+**0.0.2 Pre-Alpha — ModR/M & Memory Operands.** Only a small subset of Intel 8086 instructions is implemented. xEmu has no guest operating system support, BIOS, graphical frontend, or virtual hardware devices beyond the memory system. It does not use QEMU, Bochs, or another ready-made CPU engine.
 
 This project is unrelated to the similarly named [original Xbox emulator](https://xemu.app/).
 

@@ -8,8 +8,11 @@ if (-not $ReleaseBuildDir) { $ReleaseBuildDir = Join-Path $root 'build/release' 
 $ReleaseBuildDir = (Resolve-Path -LiteralPath $ReleaseBuildDir).Path
 $cachePath = Join-Path $ReleaseBuildDir 'CMakeCache.txt'
 $exe = Join-Path $ReleaseBuildDir 'xEmu.exe'
-foreach ($file in @($cachePath, $exe, 'README.md', 'LICENSE', 'CHANGELOG.md',
-    'examples/README.md', 'examples/hello8086.asm', 'examples/registers8086.asm', 'examples/unsupported.asm')) {
+. "$PSScriptRoot/example-names.ps1"
+$required = @($cachePath, $exe, 'README.md', 'LICENSE', 'CHANGELOG.md', 'examples/README.md',
+    'docs/instruction-support.md', 'docs/audit-0.0.2.md')
+$required += @($exampleNames | ForEach-Object { "examples/$_.asm" })
+foreach ($file in $required) {
     $path = if ([IO.Path]::IsPathRooted($file)) { $file } else { Join-Path $root $file }
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing file: $path" }
 }
@@ -40,12 +43,17 @@ Copy-Item -LiteralPath $exe -Destination $stage
 foreach ($file in @('README.md', 'LICENSE', 'CHANGELOG.md')) {
     Copy-Item -LiteralPath (Join-Path $root $file) -Destination $stage
 }
-foreach ($file in @('README.md', 'hello8086.asm', 'registers8086.asm', 'unsupported.asm')) {
+foreach ($file in @('README.md') + @($exampleNames | ForEach-Object { "$_.asm" })) {
     Copy-Item -LiteralPath (Join-Path $root "examples/$file") -Destination $exampleDir
 }
 & (Join-Path $PSScriptRoot 'build-examples.ps1') -NasmPath $NasmPath -OutputDirectory $exampleDir
-foreach ($file in @('hello8086.bin', 'registers8086.bin', 'unsupported.bin')) {
+foreach ($file in @($exampleNames | ForEach-Object { "$_.bin" })) {
     if (-not (Test-Path -LiteralPath (Join-Path $exampleDir $file) -PathType Leaf)) { throw "Missing $file" }
+}
+$docs = Join-Path $stage 'docs'
+New-Item -ItemType Directory -Path $docs | Out-Null
+foreach ($file in @('instruction-support.md', 'audit-0.0.2.md')) {
+    Copy-Item -LiteralPath (Join-Path $root "docs/$file") -Destination $docs
 }
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip
 $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()

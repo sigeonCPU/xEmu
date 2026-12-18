@@ -1,8 +1,12 @@
 # Changelog
 
-## [Unreleased]
+## [0.0.2 Pre-Alpha — ModR/M & Memory Operands] - 2026-12-18
 
 ### Added
+
+- 8086 ModR/M effective addresses with signed disp8, 16-bit displacement and default DS/SS selection.
+- Register and memory MOV, immediate MOV, accumulator direct memory MOV and segment-register transfers.
+- Expanded instruction tracing, four additional NASM examples, integration tests and the instruction support matrix.
 
 - Standalone 8086 ModR/M decoding and displacement fetch for future memory operands. The component recognizes register and memory forms, direct addressing, and all displacement sizes.
 - Exhaustive tests for all 256 ModR/M bytes and all 256 `disp8` values, with additional word, wrapping and state preservation tests.
@@ -27,7 +31,13 @@
 
 ### Changed
 
-- Source builds report `0.0.2 Pre-Alpha (WIP)`. The interpreter executes 30 primary opcodes. Subsequent instruction fetches see RAM writes immediately; hardware prefetch is not modeled.
+- The interpreter supports forms of 30 primary opcodes. Subsequent instruction fetches see RAM writes immediately; hardware prefetch is not modeled.
+
+### Validation
+
+- 20 CTest tests and 276 named scenarios per configuration in Debug, Release and ASan.
+- Zero compiler warnings in the independent audit.
+- 94,877 published hardware records compared successfully in each independent audit pass.
 
 ## [0.0.1-pre-alpha] - 2026-12-17
 

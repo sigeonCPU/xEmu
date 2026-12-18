@@ -26,7 +26,7 @@ if(CMAKE_GENERATOR STREQUAL "Ninja" AND CMAKE_CL_SHOWINCLUDES_PREFIX MATCHES "[^
     endif()
 endif()
 
-set(XEMU_VERSION_LABEL "Pre-Alpha (WIP)")
+set(XEMU_VERSION_LABEL "Pre-Alpha")
 configure_file(include/xemu/version.hpp.in generated/xemu/version.hpp @ONLY)
 add_library(xemu_core STATIC
     src/core.cpp

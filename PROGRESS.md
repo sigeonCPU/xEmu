@@ -1,8 +1,8 @@
 # Progress
 
-## 0.0.2 Pre-Alpha (WIP)
+## 0.0.2 Pre-Alpha
 
-Task 14 — [Independent technical and hardware audit](docs/audit-0.0.2.md) passed. The original segmented word rule is retained. Comparisons covered 65,121 MOV records and 29,756 stack primitive cases from hardware datasets. Trace formatting and bounds, test freshness, temporary file isolation and debugger checks were corrected. Fresh Debug, Release and Release MSVC AddressSanitizer builds each passed 20/20 CTest with 276 named scenarios, zero /W4 warnings and no ASan diagnostics. All seven NASM examples matched their expected outcomes. The technical gate is READY for release preparation. Task 15 has not started.
+Task 14 — [Independent technical and hardware audit](docs/audit-0.0.2.md) passed. The original segmented word rule is retained. Comparisons covered 65,121 MOV records and 29,756 stack primitive cases from hardware datasets. Trace formatting and bounds, test freshness, temporary file isolation and debugger checks were corrected. Fresh Debug, Release and Release MSVC AddressSanitizer builds each passed 20/20 CTest with 276 named scenarios, zero /W4 warnings and no ASan diagnostics. All seven NASM examples matched their expected outcomes. The technical gate is READY for release preparation.
 
 Task 13 integration adds 22 named scenarios, for 273 per configuration. Fresh Debug, Release and Release MSVC AddressSanitizer builds passed 20/20 CTest each; after adding the IP wrap case, the integration test passed again in all three. Fresh builds produced no MSVC /W4 warnings or ASan diagnostics. All seven NASM examples were assembled and executed in all three configurations; the unsupported example intentionally exits 3. Ninja rebuilt dependent sources after the ModR/M header timestamp changed. The NASM integration example executes 32 instructions including HLT. See [instruction support](docs/instruction-support.md) and [audit preparation](docs/audit-preparation-0.0.2.md).
 
@@ -27,6 +27,8 @@ Task 12 - MOV Segment Registers adds `8C` for ES, CS, SS and DS sources and `8E`
 Fresh Debug, Release and Release MSVC AddressSanitizer builds passed 19/19 CTest tests each, with 251 named scenarios and zero MSVC /W4 warnings. The 10 new scenarios include a separate exhaustive matrix of 512 segment MOV combinations. For `8C`, 128 execute and 128 stop diagnostically. For `8E`, 96 execute and 160 stop diagnostically. The suite checks old and new DS/SS addressing, offset and physical wrapping, wrapped instruction fetch, stack primitives and original trace bytes after self-modification. NASM 3.02 assembled all six examples. `segments8086` halts after 18 instructions with the documented register values and memory words, and debugger restart restores its initial state.
 
 The execution core supports documented forms of 30 primary opcodes and stops with `UnsupportedOpcode` for the other 226. C6/C7 support only /0. Segment override prefixes remain future work. The Interrupts & I/O Bus milestone will address 8086/8088 interrupt recognition delays after segment loads, including revision differences.
+
+Task 15 — Release preparation finalized the version and packaging for all seven examples. Fresh Debug, Release and ASan builds passed 20/20 CTest tests each, with 276 named scenarios, zero MSVC warnings and no ASan diagnostics. The normal x64 Release links the static CRT and imports KERNEL32.dll. The release archive and its checksum are generated under `build/releases`.
 
 ## 0.0.1 Pre-Alpha
 

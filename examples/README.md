@@ -1,5 +1,15 @@
 # NASM examples
 
+In an extracted release, run the supplied binaries from the archive root.
+No assembler is required.
+
+~~~powershell
+./xEmu.exe --run ./examples/memory8086.bin --trace
+./xEmu.exe --run ./examples/segments8086.bin --trace
+./xEmu.exe --run ./examples/integration8086.bin --trace
+./xEmu.exe --debug ./examples/integration8086.bin
+~~~
+
 From a source checkout, run `./scripts/build-examples.ps1` to assemble all seven sources into `build/examples`. Use `-NasmPath` to select a NASM executable. With a current build, run the examples as follows.
 
 ~~~powershell

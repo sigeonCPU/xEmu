@@ -57,7 +57,7 @@ The address form selects the default segment even when BP contains zero. `Fetche
 
 Memory operands retain either the fetched ModR/M representation or a separate 16-bit moffs offset until execution; moffs always defaults to DS and has no ModR/M byte. Immediate byte and word operands retain their fetched values; the existing address calculator supplies the logical `segment:offset` and physical address. BP-based forms select SS, all other forms select DS. Segment overrides remain unsupported.
 
-For memory words, each byte is translated separately using the original segment and a 16-bit offset. The second byte uses the offset plus one modulo 65,536. Both physical addresses wrap at 20 bits. The stack primitives use the same rule. Physical bus word operations have no segment context. Task 14 will audit the segment wrap behavior against the original 8086. Operand reads precede destination writes, so address registers and overlapping byte registers use the original state.
+For memory words, each byte is translated separately using the original segment and a 16-bit offset. The second byte uses the offset plus one modulo 65,536. Both physical addresses wrap at 20 bits. The stack primitives use the same rule. Physical bus word operations have no segment context. A segmented word at 1000:FFFF uses 1FFFFh and 10000h, while a physical bus word at 1FFFFh uses 1FFFFh and 20000h. Operand reads precede destination writes, so address registers and overlapping byte registers use the original state.
 
 ### Segment-register MOV
 
@@ -75,7 +75,7 @@ For memory words, each byte is translated separately using the original segment 
 
 The unsupported forms return `UnsupportedOpcode` with a segment-encoding diagnostic. The step restores its starting IP and preserves the remaining CPU state and RAM. The run stops before later instructions and excludes the rejected step from its count. This is an emulator diagnostic with no guest exception delivery. Undocumented segment aliases and MOV to CS are outside the 0.0.2 model.
 
-At the Interrupts & I/O Bus milestone, investigate and implement interrupt recognition delays after segment loads on the original Intel 8086/8088, including CPU revision differences. Treat modern Intel MOV documentation as a reference for later CPUs and verify historical behavior separately. [8086/8088 behavior notes](https://www.pcjs.org/documents/manuals/intel/8086/) · [Modern Intel MOV reference](https://intel.github.io/SDM/instruction/MOV.html)
+The [1979 Intel manual](https://www.ardent-tool.com/CPU/docs/Intel/808x/manuals/9800722-03_alt.pdf#page=47) describes deferred interrupt recognition through the instruction after MOV or POP to a segment register. [Revision notes](https://www.pcjs.org/documents/manuals/intel/8086/) report exceptions on early parts. Interrupt delivery and the exact revision policy remain future work. No IF or TF bits are cleared to approximate that delay.
 
 ### Fetch, decode and execute
 
@@ -106,4 +106,4 @@ Hardware interrupts, exceptions, BIOS, guest OS support and machine-wide reset b
 
 The CLI uses Windows wide arguments for paths. It checks the translated entry address against the loaded range. The debugger retains the initial byte buffer for restart, owns session statistics, and uses the same CPU and trace formatter as the demo. CPU reset preserves RAM and session statistics. Restart resets both, reinstates the original image and restores the configured entry. The instruction budget bounds each debugger command. Session counter overflow stops the debugger with internal error 5. Execution continues beyond the loaded image if the guest reaches other RAM. The image bounds only constrain initial entry.
 
-Task 13 exercises these components together. See [instruction support](docs/instruction-support.md) and [audit preparation](docs/audit-preparation-0.0.2.md) for historical 8086 word-access questions.
+Task 13 exercises these components together. See [instruction support](docs/instruction-support.md) and the [hardware audit](docs/audit-0.0.2.md) for word accesses and prefetch limitations.

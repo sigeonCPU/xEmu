@@ -94,7 +94,7 @@ The CLI hosts a CPU interpreter backed by a memory bus and RAM. The decoder, exe
 
 ## Testing
 
-Run `./scripts/test.ps1 Debug` or `./scripts/test.ps1 Release`. The tests exercise every primary opcode, all 1024 opcode/ModR/M combinations for 88-8B and all 512 C6/C7 combinations, every ModR/M byte and every signed `disp8` encoding. See the [independent audit](docs/audit-0.0.1.md) for historical validation and limitations.
+After configuring with the build script, run `./scripts/test.ps1 Debug` or `./scripts/test.ps1 Release`. The test script rebuilds the selected preset and requires a nonempty test suite. Tests exercise every primary opcode, 1024 opcode/ModR/M combinations for 88–8B, 512 for C6/C7, 512 for 8C/8E, every ModR/M byte and every signed `disp8` encoding. See the [0.0.2 audit](docs/audit-0.0.2.md) for hardware comparisons and limitations.
 
 ## Roadmap
 
@@ -108,4 +108,4 @@ No guest OS, BIOS, interrupts, peripherals, GUI, cycle-accurate timing or comple
 
 [MIT](LICENSE), Copyright (c) 2026 sigeonCPU.
 
-See the [instruction support matrix](docs/instruction-support.md) and [0.0.2 audit preparation](docs/audit-preparation-0.0.2.md). Independent audit remains outstanding.
+See the [instruction support matrix](docs/instruction-support.md) and [audit history](docs/README.md).

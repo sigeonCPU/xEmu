@@ -4,6 +4,9 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Push-Location $root
 try {
-    & ctest --preset $Configuration.ToLowerInvariant()
+    $preset = $Configuration.ToLowerInvariant()
+    & cmake --build --preset $preset
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    & ctest --preset $preset --no-tests=error
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 } finally { Pop-Location }

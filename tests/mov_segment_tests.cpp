@@ -4,7 +4,6 @@
 #include "xemu/memory/memory_bus.hpp"
 #include "xemu/memory/ram.hpp"
 #include <array>
-#include <iomanip>
 #include <span>
 #include <sstream>
 
@@ -75,7 +74,6 @@ void check_mov(const StepResult& step, const Cpu8086& cpu, std::span<const std::
 
 std::string trace(const StepResult& step) {
     std::ostringstream out;
-    out << std::hex << std::uppercase << std::setfill('0');
     print_instruction(out, step);
     return out.str();
 }
@@ -324,6 +322,13 @@ int main() {
         });
         check(run.reason == RunStopReason::HaltInstruction && run.instructions_executed == expected.size() &&
             index == expected.size(), "MOV/HLT run count");
+    });
+    suite.scenario("trace rejects lengths beyond the captured byte array", [] {
+        Machine machine;
+        machine.ram.write8(code_address, 0x90);
+        auto step = machine.cpu.step();
+        step.instruction->length = 7;
+        xemu::test::check_out_of_range([&] { (void)trace(step); });
     });
     suite.scenario("self-modifying segment MOV keeps original trace and subsequent fetch sees the write", [] {
         Machine machine;

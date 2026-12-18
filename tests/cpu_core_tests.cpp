@@ -254,5 +254,51 @@ int main() {
         check(cpu.pop16() == 0x89AB, "pop across physical boundary");
         check(cpu.registers().read(Register16::SP) == 0x0011, "SP restored after physical wrap");
     });
+    suite.scenario("distinguish segmented words from consecutive physical bytes", [] {
+        struct Case {
+            std::uint16_t segment, offset, after;
+            std::uint32_t low, high, other;
+        };
+        // Literal physical addresses. At 000F only the bus wraps, so use
+        // the segment base as the incorrect alternative for byte two.
+        constexpr Case cases[]{
+            {0x1000, 0xFFFF, 1, 0x1FFFF, 0x10000, 0x20000},
+            {0x0000, 0xFFFF, 1, 0x0FFFF, 0x00000, 0x10000},
+            {0xFFFF, 0xFFFF, 1, 0x0FFEF, 0xFFFF0, 0x0FFF0},
+            {0xF000, 0xFFFF, 1, 0xFFFFF, 0xF0000, 0x00000},
+            {0xFFFF, 0x000F, 0x11, 0xFFFFF, 0x00000, 0xFFFF0}
+        };
+        for (const auto& row : cases) {
+            Machine m;
+            auto& cpu = m.cpu;
+            auto& regs = cpu.registers();
+            cpu.flags().write(0x0FD5);
+            regs.write(SegmentRegister::CS, row.segment);
+            regs.write(SegmentRegister::SS, row.segment);
+            regs.write(SegmentRegister::DS, row.segment);
+            m.ram.write8(row.low, 0x34);
+            m.ram.write8(row.high, 0x12);
+            m.ram.write8(row.other, 0xA5);
+            cpu.set_ip(row.offset);
+            check(cpu.fetch16() == 0x1234 && cpu.ip() == row.after, "stream address");
+            regs.write(Register16::SP, row.offset);
+            check(cpu.pop16() == 0x1234 && regs.read(Register16::SP) == row.after, "stack read");
+
+            regs.write(SegmentRegister::CS, 0x5000);
+            cpu.set_ip(0);
+            const std::array<std::uint8_t, 4> program{0x8B, 0x1F, 0x89, 0x07}; // BX,[BX] then [BX],AX
+            m.ram.load(0x50000, program);
+            regs.write(Register16::BX, row.offset);
+            check(cpu.step().length() == 2 && regs.read(Register16::BX) == 0x1234, "old BX on read");
+            regs.write(Register16::BX, row.offset);
+            regs.write(Register16::AX, 0xBEEF);
+            check(cpu.step().length() == 2 && m.ram.read8(row.low) == 0xEF &&
+                m.ram.read8(row.high) == 0xBE && m.ram.read8(row.other) == 0xA5, "MOV store");
+            cpu.push16(0x1234);
+            check(regs.read(Register16::SP) == row.offset && m.ram.read8(row.low) == 0x34 &&
+                m.ram.read8(row.high) == 0x12 && m.ram.read8(row.other) == 0xA5, "stack write");
+            check(cpu.flags().read() == 0xFFD7, "boundary access changed FLAGS");
+        }
+    });
     return suite.result();
 }

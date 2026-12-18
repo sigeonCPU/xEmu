@@ -20,12 +20,12 @@ void byte_write(std::array<std::uint16_t,8>& regs, unsigned code, unsigned value
 int main() {
  xemu::test::Suite suite;
  suite.scenario("execute all 1024 opcode and ModR/M combinations", [] {
-  Ram ram; MemoryBus bus(ram); Cpu8086 cpu(bus);
   for (unsigned op=0x88; op<=0x8b; ++op) for (unsigned m=0; m<256; ++m) {
+   Ram ram; MemoryBus bus(ram); Cpu8086 cpu(bus);
    auto expected=init;
    for (unsigned i=0;i<8;++i) cpu.registers().write(static_cast<Register16>(i),init[i]);
    cpu.registers().write(SegmentRegister::CS,0x5000); cpu.registers().write(SegmentRegister::DS,0x1000); cpu.registers().write(SegmentRegister::SS,0x2000);
-   cpu.flags().write(0x0ad5); cpu.set_ip(0); cpu.set_halted(false);
+   cpu.flags().write(0x0ad5);
    const unsigned mod=m>>6, reg=(m>>3)&7, rm=m&7;
    const unsigned dispbytes = mod==0 && rm==6 ? 2 : mod==1 ? 1 : mod==2 ? 2 : 0;
    const unsigned length=2+dispbytes;
@@ -59,6 +59,8 @@ int main() {
     if (word) expected_ram.write8(next, static_cast<std::uint8_t>(regval >> 8));
    }
    const auto step=cpu.step();
+   const std::array<std::uint8_t,4> encoded{static_cast<std::uint8_t>(op),static_cast<std::uint8_t>(m),0xf1,0xff};
+   for(unsigned i=0;i<length;++i) check(step.bytes.at(i)==encoded[i],"captured MOV bytes");
    for (std::size_t i=0; i<ram.size(); ++i) check(ram.read8(i)==expected_ram.read8(i), "unexpected RAM side effect");
    check(step.status==StepStatus::Executed && step.length()==length && step.opcode==op && step.cs==0x5000 && step.ip==0 && step.physical_address==0x50000 && cpu.ip()==length,"step metadata");
    check(cpu.flags().read()==0xfad7 && !cpu.halted(),"flags or halted");

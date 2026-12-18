@@ -32,10 +32,9 @@ std::uint32_t physical(unsigned seg,unsigned off) { return ((seg<<4)+(off&0xffff
 int main() {
  xemu::test::Suite suite;
  suite.scenario("all 512 immediate group ModRM encodings", [] {
-  Machine m; unsigned valid=0, invalid=0;
+  unsigned valid=0, invalid=0;
   for(unsigned op : {0xc6u,0xc7u}) for(unsigned code=0;code<256;++code) {
-   for(unsigned i=0;i<8;++i) m.cpu.registers().write(static_cast<Register16>(i),initial[i]);
-   m.cpu.set_ip(0); m.cpu.set_halted(false);
+   Machine m;
    const unsigned mod=code>>6, group=(code>>3)&7, rm=code&7;
    const unsigned disp=mod==0 && rm==6 ? 2 : mod==1 ? 1 : mod==2 ? 2 : 0;
    const unsigned len=2+disp+(op==0xc6 ? 1 : 2);

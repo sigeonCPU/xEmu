@@ -18,6 +18,12 @@
 - Exhaustive tests for the 512 segment MOV ModR/M combinations and the `segments8086` NASM example.
 
 - Task 13 integration example, cross-component checks and audit preparation.
+- [Task 14 hardware audit](docs/audit-0.0.2.md), address boundary regressions and preservation checks for all 512 writable FLAGS patterns across the 30 supported primary opcodes.
+
+### Fixed
+
+- Trace addresses are consistently hexadecimal on ordinary output streams. Instruction byte capture and formatting check the six-byte buffer bounds.
+- The test script rebuilds before running CTest and fails on an empty suite. Integration tests isolate their files and verify memory separately after reset and restart. MOV matrices start each case with fresh state.
 
 ### Changed
 

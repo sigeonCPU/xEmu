@@ -63,7 +63,7 @@ StepResult Cpu8086::step() {
     }
 
     for (std::uint8_t i = 0; i < result.length(); ++i) {
-        result.bytes[i] = bus_.read8(physical_address_8086(result.cs, static_cast<std::uint16_t>(result.ip + i)));
+        result.bytes.at(i) = bus_.read8(physical_address_8086(result.cs, static_cast<std::uint16_t>(result.ip + i)));
     }
     const auto& operation = result.instruction->operation;
     result.status = StepStatus::Executed;

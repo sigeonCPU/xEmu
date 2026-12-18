@@ -309,6 +309,30 @@ int main() {
         }
         check(supported == 30 && unsupported == 226, "primary opcode counts");
     });
+    suite.scenario("every supported primary opcode preserves all 512 writable FLAGS patterns", [] {
+        // One instruction per primary opcode. The ES load leaves DS and SS intact.
+        constexpr std::uint8_t code[]{
+            0xB0,1, 0xB1,2, 0xB2,3, 0xB3,4, 0xB4,5, 0xB5,6, 0xB6,7, 0xB7,8,
+            0xB8,0x34,0x12, 0xB9,1,0, 0xBA,2,0, 0xBB,0,1,
+            0xBC,0,2, 0xBD,0,3, 0xBE,0,4, 0xBF,0,5,
+            0x88,0xC4, 0x89,0x07, 0x8A,0xC4, 0x8B,0x6E,0,
+            0x8C,0xCA, 0x8E,0xC0, 0xA0,0,1, 0xA1,0,1, 0xA2,2,1, 0xA3,3,1,
+            0xC6,0x07,0x55, 0xC7,0x07,0xAA,0xBB, 0x90,0xF4
+        };
+        constexpr unsigned bits[]{0,2,4,6,7,8,9,10,11};
+        for (unsigned pattern = 0; pattern < 512; ++pattern) {
+            Machine machine;
+            machine.load(code);
+            unsigned expected = 0xF002;
+            for (unsigned i = 0; i < 9; ++i) expected |= ((pattern >> i) & 1u) << bits[i];
+            machine.cpu.flags().write(static_cast<std::uint16_t>(expected));
+            const auto result = machine.cpu.run(30, [&](const StepResult&) {
+                check(machine.cpu.flags().read() == expected, "instruction changed FLAGS");
+            });
+            check(result.reason == RunStopReason::HaltInstruction && result.instructions_executed == 30 &&
+                machine.cpu.ip() == sizeof(code), "incomplete FLAGS sequence");
+        }
+    });
     suite.scenario("all 65536 MOV AX immediate values in bounded MOV/NOP/HLT sequences", [] {
         Machine machine;
         constexpr std::array<std::uint8_t, 5> program{0xB8, 0, 0, 0x90, 0xF4};

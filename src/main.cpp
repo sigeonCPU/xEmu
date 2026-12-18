@@ -57,7 +57,7 @@ void report(const xemu::RunResult& result) {
     std::cout << "Stop reason: " << xemu::stop_reason(result.reason) << "\nInstructions executed: " << result.instructions_executed << '\n';
 }
 void trace(const xemu::StepResult& s) {
-    std::ostringstream out; out << std::hex << std::uppercase << std::setfill('0'); xemu::print_instruction(out,s); std::cout << out.str();
+    xemu::print_instruction(std::cout, s);
 }
 int debugger(xemu::Cpu8086& cpu, xemu::Ram& ram, const std::vector<std::uint8_t>& image, std::size_t address, std::uint16_t cs, std::uint16_t ip, std::size_t limit) {
     std::size_t total=0; std::string line;

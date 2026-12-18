@@ -17,4 +17,6 @@ The core supports forms of 30 primary opcodes; the other 226 stop diagnostically
 
 All supported instructions preserve FLAGS. MOD 11 selects a register; memory modes use 8086 address forms, including direct addressing at MOD 00 R/M 110. BP-based forms use SS, other forms DS. Segment overrides, MOV to CS, undocumented segment aliases and other MOV forms are unsupported. Invalid extensions stop without a guest exception and restore IP.
 
-The functional model wraps the offset separately for each byte of segmented word accesses and physical addresses at 20 bits. Exact original 8086/8088 behavior remains an audit question. Fetch reads RAM directly; hardware prefetch, timing and interrupt recognition after segment loads are not modeled. See [audit preparation](audit-preparation-0.0.2.md).
+The functional model translates both bytes of a segmented word with 16-bit offsets and masks each physical address to 20 bits. At 1000:FFFF the physical addresses are 1FFFFh and 10000h. Fetch reads RAM directly. Hardware prefetch, timing and interrupt recognition after segment loads are outside this model.
+
+The diagnostic stops for C6/C7 with REG > 0, 8C/8E with REG > 3 and MOV to CS enforce the supported subset. Historical chips can execute these encodings. The stop does not signal a guest #UD. See the [hardware evidence and model boundaries](audit-0.0.2.md).

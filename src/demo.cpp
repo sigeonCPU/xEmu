@@ -50,7 +50,7 @@ void print_instruction(std::ostream& out, const StepResult& step) {
     bytes << std::hex << std::uppercase << std::setfill('0');
     for (std::uint8_t i = 0; i < step.length(); ++i) {
         if (i) bytes << ' ';
-        bytes << std::setw(2) << static_cast<unsigned>(step.bytes[i]);
+        bytes << std::setw(2) << static_cast<unsigned>(step.bytes.at(i));
     }
     std::ostringstream assembly;
     assembly << std::hex << std::uppercase << std::setfill('0');
@@ -72,9 +72,12 @@ void print_instruction(std::ostream& out, const StepResult& step) {
         assembly << "HLT";
     }
 
-    out << '[' << std::setw(4) << step.cs << ':' << std::setw(4) << step.ip << "] "
+    std::ostringstream line;
+    line << std::hex << std::uppercase << std::setfill('0')
+        << '[' << std::setw(4) << step.cs << ':' << std::setw(4) << step.ip << "] "
         << std::setfill(' ') << std::left << std::setw(8) << bytes.str()
-        << std::right << std::setfill('0') << "  " << assembly.str() << '\n';
+        << "  " << assembly.str() << '\n';
+    out << line.str();
 }
 
 std::string_view stop_reason(RunStopReason reason) {
